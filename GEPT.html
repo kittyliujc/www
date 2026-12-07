@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全民英檢中級寫作模擬測驗 | GEPT Intermediate Writing</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Inter 與 Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">GEPT 全民英檢中級</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">寫作能力模擬測驗與 AI 自動閱卷系統</p>
+                </div>
+            </div>
+
+            <!-- 測驗狀態與計時器 -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <div id="timer-container" class="hidden flex items-center space-x-2 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="timer-display" class="font-mono font-semibold text-sm text-slate-700">40:00</span>
+                </div>
+                <button id="api-key-btn" onclick="openApiModal()" class="text-sm font-medium text-slate-700 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 border border-slate-200 px-3 py-2 rounded-xl transition flex items-center space-x-1.5" title="設定您的 Gemini API Key">
+                    <span id="api-status-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                    <span class="hidden sm:inline">API 金鑰</span>
+                </button>
+                <button id="new-test-btn" onclick="loadNewTest()" class="text-sm font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-xl transition flex items-center space-x-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>換題 (<span id="test-counter">1/10</span>)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- 測驗說明卡片 -->
+        <div id="intro-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 mb-6 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-5">
+                <div>
+                    <div class="flex items-center space-x-2 mb-2">
+                        <span class="inline-block px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-full">測驗規則說明</span>
+                        <span id="intro-test-badge" class="inline-block px-3 py-1 bg-slate-100 text-slate-600 text-xs font-semibold rounded-full">第 1 回 / 共 10 回</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">中級寫作能力測驗 (40 分鐘)</h2>
+                </div>
+                <button id="start-btn" onclick="startTest()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
+                    <span>開始作答</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600 mb-5">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-1 flex items-center">
+                        <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center mr-2">1</span>
+                        第一部分：中譯英 (40%)
+                    </h3>
+                    <p>請將一段約 50-70 字的中文短文翻譯成通順、正確的英文。注意時態、單複數及片語的使用。</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-1 flex items-center">
+                        <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center mr-2">2</span>
+                        第二部分：英文作文 (60%)
+                    </h3>
+                    <p>根據題目提示寫一篇約 <strong>120-150 字</strong>的英文短文。需包含主題句、支持細節與結論，結構須完整。</p>
+                </div>
+            </div>
+            <!-- API Key 設定提醒列 -->
+            <div id="api-banner" class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex items-start space-x-2.5 text-sm text-amber-900">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                    </svg>
+                    <div>
+                        <span class="font-bold">AI 閱卷設定：</span>本系統採用 BYOK (自備金鑰) 模式。請先輸入您個人的 <strong>Google Gemini API Key</strong> 以啟用 AI 自動批改與評分（金鑰僅儲存在您的瀏覽器本地端）。
+                    </div>
+                </div>
+                <button onclick="openApiModal()" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow-sm">
+                    立即設定金鑰
+                </button>
+            </div>
+        </div>
+
+        <!-- 測驗作答區 (預設隱藏，點擊開始作答後顯示) -->
+        <div id="test-area" class="hidden space-y-8 fade-in">
+            
+            <!-- 第一部分：中譯英 -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">Part 1</span>
+                        <h3 class="font-bold text-lg text-slate-800">中譯英 (Translation)</h3>
+                    </div>
+                    <span class="text-xs font-medium text-slate-500">建議作答時間：10 分鐘</span>
+                </div>
+                
+                <div class="p-6 space-y-5">
+                    <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 sm:p-5">
+                        <p class="text-xs font-semibold text-amber-800 uppercase tracking-wider mb-2">請將下列中文句子翻譯成英文：</p>
+                        <p id="translation-prompt" class="text-base sm:text-lg text-slate-800 leading-relaxed font-medium">
+                            <!-- 題目由 JS 動態載入 -->
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="translation-input" class="block text-sm font-semibold text-slate-700">您的英文翻譯：</label>
+                            <span id="trans-word-count" class="text-xs text-slate-500 font-mono">0 words</span>
+                        </div>
+                        <textarea id="translation-input" rows="4" 
+                            class="w-full rounded-xl border border-slate-300 p-4 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-sm text-base leading-relaxed"
+                            placeholder="請在此輸入您的英文翻譯..."></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 第二部分：英文作文 -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">Part 2</span>
+                        <h3 class="font-bold text-lg text-slate-800">英文作文 (Guided Writing)</h3>
+                    </div>
+                    <span class="text-xs font-medium text-slate-500">目標字數：120 - 150 字</span>
+                </div>
+                
+                <div class="p-6 space-y-5">
+                    <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-4 sm:p-5">
+                        <p class="text-xs font-semibold text-indigo-800 uppercase tracking-wider mb-2">寫作提示 (Prompt)：</p>
+                        <p id="essay-prompt" class="text-base sm:text-lg text-slate-800 leading-relaxed font-medium">
+                            <!-- 題目由 JS 動態載入 -->
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="essay-input" class="block text-sm font-semibold text-slate-700">您的英文作文：</label>
+                            <div class="flex items-center space-x-2">
+                                <span id="essay-word-status" class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">字數不足</span>
+                                <span id="essay-word-count" class="text-xs text-slate-600 font-mono font-semibold">0 words</span>
+                            </div>
+                        </div>
+                        <textarea id="essay-input" rows="10" 
+                            class="w-full rounded-xl border border-slate-300 p-4 text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-sm text-base leading-relaxed"
+                            placeholder="請在此撰寫您的英文作文（建議分段撰寫）..."></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 交卷按鈕區 -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-2 pb-8">
+                <button type="button" onclick="fillSampleAnswer()" class="w-full sm:w-auto text-sm text-slate-500 hover:text-slate-700 underline px-4 py-2">
+                    填入測試範例答案 (體驗批改功能)
+                </button>
+                <button id="submit-btn" onclick="submitTest()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-md hover:shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2 text-base">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                    <span>交卷並自動對答案</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 批改載入中畫面 -->
+        <div id="loading-area" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center my-8 fade-in">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-indigo-200 border-t-indigo-600 mb-4"></div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">AI 閱卷老師正在批改您的試卷...</h3>
+            <p class="text-slate-500 text-sm max-w-md mx-auto">正在分析您的文法結構、單字拼寫、語意流暢度與段落組織，並為您準備參考範文，請稍候約 5-10 秒。</p>
+        </div>
+
+        <!-- 批改結果與參考答案區 -->
+        <div id="result-area" class="hidden space-y-8 fade-in pb-12">
+            
+            <!-- 總分與總評卡片 -->
+            <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl shadow-lg text-white p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-white/20 text-white text-xs font-semibold rounded-full mb-3">測驗批改報告</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mb-2">全民英檢中級寫作評量結果</h2>
+                        <p id="overall-comment" class="text-indigo-100 text-sm sm:text-base leading-relaxed max-w-2xl">
+                            <!-- 總評由 JS 填入 -->
+                        </p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 text-center min-w-[160px]">
+                        <div class="text-xs uppercase tracking-wider text-indigo-200 font-semibold mb-1">預估級分 (滿分 5 級分)</div>
+                        <div class="flex items-baseline justify-center space-x-1">
+                            <span id="total-band-score" class="text-5xl font-extrabold text-white">-</span>
+                            <span class="text-lg text-indigo-200">/ 5</span>
+                        </div>
+                        <div id="pass-badge" class="mt-2 inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-400 text-emerald-950">
+                            <!-- 通過狀態 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第一部分批改詳情 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center">
+                        <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-md mr-2">Part 1</span>
+                        中譯英批改與解答
+                    </h3>
+                    <span id="trans-score-badge" class="font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg text-sm">得分：- / 40</span>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">原題目</h4>
+                        <p id="res-trans-prompt" class="text-slate-700 font-medium bg-slate-50 p-3 rounded-xl border border-slate-100"></p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-rose-50/50 border border-rose-200/80 rounded-xl p-4">
+                            <h4 class="text-xs font-bold text-rose-700 uppercase tracking-wider mb-2">您的作答</h4>
+                            <p id="res-trans-user" class="text-slate-800 text-sm leading-relaxed whitespace-pre-wrap"></p>
+                        </div>
+                        <div class="bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-4">
+                            <h4 class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">參考解答 (Reference Answer)</h4>
+                            <p id="res-trans-ref" class="text-slate-800 text-sm leading-relaxed font-medium"></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/60">
+                        <h4 class="text-sm font-bold text-slate-800 mb-2 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600 mr-1.5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                            教師批改與文法建議
+                        </h4>
+                        <div id="res-trans-feedback" class="text-sm text-slate-600 leading-relaxed space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第二部分批改詳情 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <h3 class="font-bold text-lg text-slate-800 flex items-center">
+                        <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-md mr-2">Part 2</span>
+                        英文作文批改與範文
+                    </h3>
+                    <span id="essay-score-badge" class="font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg text-sm">得分：- / 60</span>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">作文題目</h4>
+                        <p id="res-essay-prompt" class="text-slate-700 font-medium bg-slate-50 p-3 rounded-xl border border-slate-100"></p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-rose-50/40 border border-rose-200/80 rounded-xl p-5">
+                            <h4 class="text-xs font-bold text-rose-700 uppercase tracking-wider mb-2">您的作文</h4>
+                            <p id="res-essay-user" class="text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-wrap"></p>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/60">
+                            <h4 class="text-sm font-bold text-slate-800 mb-2 flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600 mr-1.5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                                </svg>
+                                作文批改講評與修改建議
+                            </h4>
+                            <div id="res-essay-feedback" class="text-sm text-slate-600 leading-relaxed space-y-2"></div>
+                        </div>
+
+                        <div class="bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-5">
+                            <h4 class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">高分參考範文 (Model Essay)</h4>
+                            <p id="res-essay-ref" class="text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-wrap font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部操作按鈕 -->
+            <div class="flex justify-center pt-4">
+                <button onclick="loadNewTest()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-md hover:shadow-lg transition transform active:scale-95 flex items-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>練習下一組題目</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- API Key 設定 Modal 視窗 -->
+    <div id="api-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 fade-in">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-800 flex items-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                    <span>設定 Gemini API Key</span>
+                </h3>
+                <button onclick="closeApiModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    為了讓 AI 閱卷老師為您的翻譯與作文批改評分，請輸入您自己的 Google Gemini API Key。
+                </p>
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-xs text-indigo-900 space-y-1.5">
+                    <p class="font-bold">如何取得 API Key？</p>
+                    <ol class="list-decimal list-inside space-y-1 text-indigo-800">
+                        <li>前往 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="underline font-semibold hover:text-indigo-600">Google AI Studio</a> 並登入帳號。</li>
+                        <li>點擊 <strong>Create API key</strong> 產生金鑰並複製。</li>
+                        <li>將金鑰貼上至下方欄位（僅存於您的瀏覽器本機，不會上傳至任何第三方伺服器）。</li>
+                    </ol>
+                </div>
+                <div>
+                    <label for="api-key-input" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">您的 Gemini API Key</label>
+                    <input type="password" id="api-key-input" placeholder="AIzaSy... 或 AQ...." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono">
+                </div>
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" onclick="clearApiKey()" class="text-xs text-rose-600 hover:text-rose-800 font-medium underline">
+                        清除已儲存的金鑰
+                    </button>
+                    <div class="flex space-x-2">
+                        <button type="button" onclick="closeApiModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                            取消
+                        </button>
+                        <button type="button" onclick="saveApiKey()" class="px-5 py-2 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                            儲存設定
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂提示訊息框 (取代 alert) -->
+    <div id="toast-msg" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center space-x-3 max-w-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+            <span id="toast-text" class="text-sm font-medium">提示訊息</span>
+        </div>
+    </div>
+
+    <script>
+        // 內建精選全民英檢中級題庫 (共 10 組)
+        const testBank = [
+            {
+                id: 1,
+                translationPrompt: "隨著科技的快速發展，越來越多的人習慣在網路上購物。這不僅節省了他們去實體商店的時間，也讓他們能夠輕鬆比較不同品牌的價格。",
+                translationRef: "With the rapid development of technology, more and more people are getting used to shopping online. This not only saves them time going to physical stores, but also allows them to easily compare prices among different brands.",
+                sampleUserTrans: "With the fast development of technology, more and more people are used to shop online. It not only saves their time to go to real stores, but also makes them easily compare prices of different brands.",
+                essayPrompt: "許多人喜歡在週末時到戶外走走，也有人偏好待在家裡休息。請寫一篇約 120-150 字的英文短文，說明你週末比較喜歡從事戶外活動還是待在室內，並舉出至少兩個理由來支持你的看法。",
+                essayRef: "When the weekend arrives, people have different ways to relax. While some prefer staying indoors, I definitely enjoy spending my weekends outdoors.\n\nFirst of all, outdoor activities allow me to get close to nature and breathe fresh air. After studying or working in front of a computer all week, hiking in the mountains or jogging in the park helps relieve my stress and refresh my mind. Secondly, going outside provides great opportunities to socialize with friends and family. Whether we are having a picnic or playing basketball together, these shared experiences strengthen our relationships.\n\nIn conclusion, although staying at home is comfortable, I believe that going outdoors on weekends is much more beneficial for both my physical and mental health.",
+                sampleUserEssay: "Everyone likes weekends because we can take a rest. Some people like to stay at home, but I prefer doing outdoor activities on weekends.\n\nFirst, going outside is good for my health. I sit in the classroom all week, so I need to exercise. On Saturday mornings, I usually go jogging in the park or ride a bicycle with my friends. Breathing fresh air makes me feel energetic. Second, outdoor activities help me make more friends. When I play basketball at the court, I can meet many people who have the same hobby as me.\n\nIn short, I think spending time outdoors is the best way to enjoy the weekend. It keeps me healthy and happy."
+            },
+            {
+                id: 2,
+                translationPrompt: "保持規律的運動習慣對我們的身心健康非常重要。即使每天只花三十分鐘散步，也能有效減輕壓力並提升睡眠品質。",
+                translationRef: "Maintaining a regular exercise habit is very important for our physical and mental health. Even spending just thirty minutes taking a walk every day can effectively reduce stress and improve sleep quality.",
+                sampleUserTrans: "Keeping regular exercise habit is very important to our body and mind health. Even if we only spend 30 minutes walking every day, it can reduce stress and make sleep quality better.",
+                essayPrompt: "智慧型手機已成為現代人生活中不可或缺的一部分。請寫一篇約 120-150 字的英文短文，討論智慧型手機帶給學生的「一個主要優點」以及「一個主要缺點」，並說明你認為學生應該如何妥善使用手機。",
+                essayRef: "Smartphones have become an essential part of modern life, especially for students. While they offer great convenience, they also bring certain challenges.\n\nOne major advantage of smartphones is instant access to information. Students can easily look up unfamiliar vocabulary, watch educational videos, and discuss homework with classmates online. However, the biggest disadvantage is distraction. Many students spend too much time playing mobile games or scrolling through social media, which negatively affects their academic performance and sleep.\n\nTo make the best use of smartphones, students should set strict time limits for entertainment and turn off notifications while studying. By exercising self-control, students can enjoy the benefits of technology without letting it control their lives.",
+                sampleUserEssay: "Nowadays, almost every student has a smartphone. It brings both good things and bad things to our life.\n\nThe biggest advantage is that smartphones help us learn easily. When we don't know a word, we can use an online dictionary right away. We can also watch English videos to practice listening. On the other hand, the main disadvantage is that students easily get addicted to games and social media. Sometimes, they stay up late playing on their phones and feel tired in class the next day.\n\nIn my opinion, students should control the time they use smartphones. For example, they should put their phones away when doing homework."
+            },
+            {
+                id: 3,
+                translationPrompt: "為了保護環境，政府鼓勵民眾減少使用一次性塑膠袋。當我們去超市購物時，最好自備環保袋以減少垃圾量。",
+                translationRef: "In order to protect the environment, the government encourages the public to reduce the use of single-use plastic bags. When we go shopping at the supermarket, we had better bring our own reusable bags to reduce the amount of garbage.",
+                sampleUserTrans: "To protect the environment, the government encourages people to use less plastic bags. When we go to supermarket to shop, we should bring our own eco-bags to reduce garbage.",
+                essayPrompt: "每個人在成長過程中都曾面臨過困難或挫折。請寫一篇約 120-150 字的英文短文，分享一次你克服困難的經驗（例如：學習新技能、準備重要考試或解決人際問題），並說明你從中學到了什麼。",
+                essayRef: "Everyone faces challenges as they grow up, and overcoming them makes us stronger. One of the biggest difficulties I ever faced was learning how to swim.\n\nWhen I first started taking swimming lessons, I was terrified of putting my head underwater. I felt frustrated watching my classmates swim smoothly while I could barely float. However, instead of giving up, I decided to practice extra hours every weekend. My coach also encouraged me to take it step by step and focus on my breathing. After two months of hard work, I finally managed to swim across the pool without stopping.\n\nFrom this experience, I learned that fear can be conquered through patience and persistence. Whenever I encounter obstacles now, I remind myself that effort will eventually pay off.",
+                sampleUserEssay: "In our life, we always meet some difficulties. For me, the hardest thing was preparing for an English speech contest last year.\n\nAt first, I was very nervous because I was afraid of speaking in front of many people. I often forgot my lines when I practiced. To solve this problem, I asked my English teacher for help. She taught me how to use body language and speak slowly. I also practiced in front of a mirror every night for three weeks. Finally, I finished the speech smoothly and won third place.\n\nThrough this experience, I learned that practice makes perfect. If we don't give up, we can overcome any difficulty."
+            },
+            {
+                id: 4,
+                translationPrompt: "現在有越來越多的年輕人選擇在大學畢業後先去國外打工度假。他們認為這不僅能增進外語能力，還能體驗不同的文化並拓展視野。",
+                translationRef: "Nowadays, more and more young people choose to go on a working holiday abroad after graduating from college. They believe this can not only improve their foreign language skills, but also allow them to experience different cultures and broaden their horizons.",
+                sampleUserTrans: "Now more and more young people choose to go working holiday abroad after graduating from university. They think this can not only improve foreign language ability, but also experience different cultures.",
+                essayPrompt: "許多高中生或大學生會利用課餘時間打工。請寫一篇約 120-150 字的英文短文，說明你是否贊成學生在學期間打工，並提出至少兩個理由支持你的觀點。",
+                essayRef: "Whether students should take part-time jobs while studying is a widely discussed topic. In my opinion, having a part-time job brings significant benefits to students if they manage their time well.\n\nFirst, working part-time helps students learn the value of money and become more financially independent. Instead of relying completely on their parents, they can earn extra income to pay for their own living expenses. Second, part-time jobs provide valuable work experience and improve communication skills. Dealing with customers and coworkers teaches students responsibility and teamwork, which are essential for their future careers.\n\nIn conclusion, as long as students do not let work interfere with their studies, taking a part-time job is a great way to prepare for adulthood.",
+                sampleUserEssay: "Many students like to have part-time jobs after school. I strongly agree that students should work part-time during their school years.\n\nFirst of all, working helps students earn their own money. When they make money by themselves, they will understand how hard their parents work and learn how to save money. Secondly, a part-time job gives students useful social experience. For example, working at a convenience store or a restaurant teaches them how to talk to different customers politely and solve problems quickly.\n\nOverall, I believe having a part-time job is very helpful for students, as long as they still spend enough time on their schoolwork."
+            },
+            {
+                id: 5,
+                translationPrompt: "均衡的飲食對青少年的成長至關重要。我們應該多吃新鮮的蔬菜和水果，並盡量避免攝取過多高糖分的飲料與油炸食物。",
+                translationRef: "A balanced diet is crucial for the growth of teenagers. We should eat more fresh vegetables and fruits, and try to avoid consuming too many sugary drinks and fried foods.",
+                sampleUserTrans: "A balanced diet is very important for teenagers' growth. We should eat more fresh vegetables and fruits, and try to avoid eating too much high-sugar drinks and fried food.",
+                essayPrompt: "隨著外送平台的普及，現代人越來越常點外賣而減少在家煮飯。請寫一篇約 120-150 字的英文短文，比較「在家自己煮飯」與「點外送或外食」的差異，並說明你個人偏好哪一種方式及原因。",
+                essayRef: "With the rise of food delivery services, ordering meals has become easier than ever. However, there is a big difference between cooking at home and eating out.\n\nOrdering food is certainly convenient and saves a lot of time, especially for busy workers and students. On the other hand, cooking at home is usually much healthier and more economical. When we prepare our own meals, we can choose fresh ingredients and control the amount of oil and salt used. Personally, I prefer cooking at home because I enjoy the process of creating delicious dishes and sharing them with my family.\n\nIn short, although food delivery offers convenience, home-cooked meals are better for both my health and my wallet.",
+                sampleUserEssay: "Nowadays, food delivery apps are very popular, so many people seldom cook at home. However, I still prefer cooking at home rather than ordering takeout.\n\nEating out or ordering delivery is fast and convenient, especially when we are busy. However, restaurant food often has too much oil, salt, and sugar, which is bad for our health. In contrast, cooking at home allows me to choose healthy ingredients and save a lot of money. Moreover, cooking with my family on weekends is a fun activity that brings us closer together.\n\nTherefore, I think cooking at home is a much better choice for a healthy lifestyle."
+            },
+            {
+                id: 6,
+                translationPrompt: "閱讀不僅能豐富我們的知識，也能培養專注力與想像力。無論工作或課業有多忙碌，我們每天都應該抽出一點時間閱讀好書。",
+                translationRef: "Reading not only enriches our knowledge, but also cultivates concentration and imagination. No matter how busy we are with work or schoolwork, we should set aside some time every day to read good books.",
+                sampleUserTrans: "Reading can not only enrich our knowledge, but also train our focus and imagination. No matter how busy our work or study is, we should take some time to read good books every day.",
+                essayPrompt: "現在許多人習慣透過短影音或社群媒體獲取資訊，而越來越少閱讀長篇文章或書籍。請寫一篇約 120-150 字的英文短文，說明保持「閱讀習慣」的重要性，並分享一本你最喜歡的書或一種你常閱讀的讀物。",
+                essayRef: "In an era dominated by short videos and social media, maintaining a regular reading habit is more important than ever. Reading requires deep thinking, which helps improve our analytical skills and lengthen our attention span.\n\nAmong all types of books, I enjoy reading biographies of successful people the most. One of my favorite books is the biography of Steve Jobs. Through his life story, I learned how passion, creativity, and persistence enabled him to overcome huge failures and change the world with technology. Whenever I feel discouraged, reading his story inspires me to keep moving forward.\n\nIn conclusion, reading opens a window to wisdom, and we should never let digital entertainment replace the joy of reading.",
+                sampleUserEssay: "Today, many people spend hours watching short videos instead of reading books. However, I think keeping a reading habit is still very important because it helps us think deeply and learn new vocabulary.\n\nMy favorite type of book is mystery novels, especially the Sherlock Holmes series. I love reading how Holmes observes small details and uses logic to solve difficult crimes. Whenever I read these stories, I feel like I am solving the puzzle with him, which is very exciting and relaxing after a long day at school.\n\nTo sum up, reading is a wonderful habit that brings both knowledge and enjoyment to our lives."
+            },
+            {
+                id: 7,
+                translationPrompt: "搭乘大眾運輸工具不僅能減少空氣污染，還能避免在尖峰時段塞車的困擾。因此，政府正積極改善公車與捷運系統以吸引更多市民搭乘。",
+                translationRef: "Taking public transportation not only reduces air pollution, but also avoids the trouble of getting stuck in traffic during rush hours. Therefore, the government is actively improving the bus and MRT systems to attract more citizens to ride them.",
+                sampleUserTrans: "Taking public transportation can not only reduce air pollution, but also avoid traffic jams during rush hours. So the government is improving bus and MRT systems to attract more people to take.",
+                essayPrompt: "交通擁擠是許多大城市面臨的共同問題。請寫一篇約 120-150 字的英文短文，說明造成城市交通擁擠的原因，並提出至少兩個改善交通問題的具體建議。",
+                essayRef: "Traffic congestion has become a serious problem in many big cities around the world. One major cause is the growing number of private cars and scooters, as many commuters prefer the convenience of driving alone.\n\nTo solve this issue, two effective measures can be taken. First, the government should improve public transportation by offering more frequent bus routes and discounted transit passes, encouraging people to leave their cars at home. Second, companies and schools can promote carpooling or flexible working hours so that fewer vehicles are on the road at the same time during rush hours.\n\nIn conclusion, solving traffic congestion requires cooperation between the government and citizens. With better planning, our cities can become cleaner and more livable.",
+                sampleUserEssay: "Traffic jams are a big problem in many big cities. The main reason is that too many people drive their own cars or ride scooters to work every day.\n\nTo improve this situation, I have two suggestions. First, the government should make public transportation more convenient and cheaper. If buses and trains arrive on time and cover more areas, more people will choose to take them. Second, we should encourage people to ride bicycles for short distances by building safer bike lanes. This is not only good for traffic, but also good for the environment.\n\nI believe that if everyone uses private cars less, the traffic in our city will become much smoother."
+            },
+            {
+                id: 8,
+                translationPrompt: "有效的時間管理是成功的關鍵之一。如果我們能提前規劃每天的待辦事項並按部就班完成，就能大幅提高工作效率並減少焦慮。",
+                translationRef: "Effective time management is one of the keys to success. If we can plan our daily to-do list in advance and complete tasks step by step, we can greatly improve work efficiency and reduce anxiety.",
+                sampleUserTrans: "Good time management is one of the keys to success. If we can plan our daily to-do list early and finish them step by step, we can increase work efficiency and reduce worry.",
+                essayPrompt: "許多學生常在考試前夕才臨時抱佛腳，導致睡眠不足且表現失常。請寫一篇約 120-150 字的英文短文，分享你平時如何管理時間以兼顧課業與休閒活動。",
+                essayRef: "Good time management is essential for students to balance schoolwork and leisure activities. Without a clear plan, it is easy to procrastinate and end up cramming the night before an exam.\n\nTo manage my time effectively, I always make a weekly schedule every Sunday evening. I list all my assignments and upcoming tests, and then assign specific time slots for studying each day. While studying, I put my phone in another room to avoid distractions. Once I finish my daily goals, I reward myself by watching a movie or hanging out with friends.\n\nBy sticking to this routine, I can stay on top of my studies while still enjoying plenty of free time to relax.",
+                sampleUserEssay: "Time management is very important for students. If we don't manage our time well, we might stay up late before exams and get bad grades.\n\nTo balance my studies and free time, I usually write a to-do list every morning. I always finish the most important homework right after I get home from school. While I am studying, I turn off my phone notifications so I can focus better. After finishing my work, I spend one hour playing video games or listening to music to relax.\n\nIn my opinion, making a good plan helps us finish work faster and gives us more time to enjoy our hobbies."
+            },
+            {
+                id: 9,
+                translationPrompt: "旅遊不僅能讓我們暫時遠離日常生活的壓力，還能讓我們親眼見證世界各地的自然奇觀與歷史古蹟，進而學會尊重不同的文化。",
+                translationRef: "Traveling not only allows us to temporarily escape the stress of daily life, but also enables us to witness natural wonders and historical monuments around the world with our own eyes, thereby learning to respect different cultures.",
+                sampleUserTrans: "Traveling can not only let us stay away from daily life stress, but also let us see natural wonders and historical places around the world, and learn to respect different cultures.",
+                essayPrompt: "有些人喜歡參加旅行社安排的團體旅遊，有些人則偏好自己規劃行程的自助旅行。請寫一篇約 120-150 字的英文短文，說明你比較喜歡哪一種旅遊方式，並舉出至少兩個理由。",
+                essayRef: "When it comes to traveling, people have different preferences between package tours and independent travel. Personally, I much prefer independent travel for two main reasons.\n\nFirst, independent travel offers complete flexibility. I can design my own itinerary based on my personal interests and stay longer at places I truly enjoy, without being rushed by a tour guide. Second, planning a trip by myself allows me to experience the local culture more deeply. Taking local trains, eating at small neighborhood restaurants, and chatting with local residents make the journey much more memorable.\n\nAlthough independent travel requires more preparation, the freedom and unique experiences it brings make every effort worthwhile.",
+                sampleUserEssay: "People have different ways to travel. Some like joining tour groups, while others prefer traveling on their own. For me, I like independent travel much better.\n\nFirst, traveling by myself gives me more freedom. I can decide where to go, what to eat, and how long to stay at each place. I don't have to wake up early just to follow a strict schedule. Second, independent travel helps me become more independent and learn new things. When I book hotels and find directions by myself, I feel a great sense of achievement.\n\nIn conclusion, I think planning my own trip is more exciting and meaningful than joining a tour group."
+            },
+            {
+                id: 10,
+                translationPrompt: "在現代職場中，良好的團隊合作能力與專業技能同樣重要。當團隊成員願意彼此傾聽並互相支持時，任何困難的任務都能順利完成。",
+                translationRef: "In the modern workplace, good teamwork skills are just as important as professional skills. When team members are willing to listen to and support each other, any difficult task can be accomplished smoothly.",
+                sampleUserTrans: "In modern workplaces, good teamwork ability is as important as professional skills. When team members are willing to listen to each other and support each other, any hard task can be finished smoothly.",
+                essayPrompt: "在學校裡，老師經常指派分組報告或團隊活動。請寫一篇約 120-150 字的英文短文，分享一次你與同學合作完成任務的經驗，並說明你認為成功的團隊合作需要具備什麼條件。",
+                essayRef: "Teamwork is an essential skill both in school and in the workplace. Last semester, my classmates and I worked together on a science project about renewable energy, which taught me a lot about cooperation.\n\nAt the beginning, we had different ideas and struggled to make progress. To solve this problem, we held a meeting to listen to everyone's opinions and divided the tasks based on each member's strengths. Those who were good at research gathered data, while others focused on designing slides and presenting. Thanks to clear communication and mutual trust, we won first prize in class.\n\nFrom this experience, I realized that successful teamwork requires open communication, responsibility, and respect for every member's contribution.",
+                sampleUserEssay: "In school, we often have to work in groups. Last month, my classmates and I worked together to prepare an English drama performance.\n\nAt first, we were worried because we didn't have much time. However, our group leader divided the work fairly. Two members wrote the script, three acted on stage, and I was responsible for making the props and music. Whenever someone had a problem, we discussed it together and helped each other out. Finally, our performance was a big success.\n\nI believe that good communication and helping each other are the most important keys to successful teamwork."
+            }
+        ];
+
+        const API_KEY_STORAGE = 'gept_gemini_api_key';
+        let currentTestIndex = 0;
+        let timerInterval = null;
+        let timeLeft = 40 * 60; // 40分鐘 (秒)
+        let isTestStarted = false;
+
+        // 初始化頁面
+        window.onload = function() {
+            loadTestContent(0);
+            setupWordCounters();
+            updateApiKeyUI();
+        };
+
+        // API Key 管理功能 (localStorage)
+        function getSavedApiKey() {
+            return localStorage.getItem(API_KEY_STORAGE) || '';
+        }
+
+        function updateApiKeyUI() {
+            const key = getSavedApiKey();
+            const dot = document.getElementById('api-status-dot');
+            const banner = document.getElementById('api-banner');
+            if (key && key.trim().length > 10) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                if (banner) banner.classList.add('hidden');
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                if (banner) banner.classList.remove('hidden');
+            }
+        }
+
+        function openApiModal() {
+            const modal = document.getElementById('api-modal');
+            const input = document.getElementById('api-key-input');
+            input.value = getSavedApiKey();
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeApiModal() {
+            document.getElementById('api-modal').classList.add('hidden');
+        }
+
+        function saveApiKey() {
+            const inputVal = document.getElementById('api-key-input').value.trim();
+            if (!inputVal) {
+                showToast('請輸入有效的 Gemini API Key！');
+                return;
+            }
+            if (inputVal.length < 15 || /\s/.test(inputVal)) {
+                showToast('金鑰格式似乎不完整或包含空白字元，請確認後再試。');
+                return;
+            }
+            localStorage.setItem(API_KEY_STORAGE, inputVal);
+            updateApiKeyUI();
+            closeApiModal();
+            showToast('API Key 已儲存至您的瀏覽器！');
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem(API_KEY_STORAGE);
+            document.getElementById('api-key-input').value = '';
+            updateApiKeyUI();
+            showToast('已清除儲存的 API Key。');
+        }
+
+        // 顯示自訂提示訊息 (取代 alert)
+        function showToast(message) {
+            const toast = document.getElementById('toast-msg');
+            const toastText = document.getElementById('toast-text');
+            toastText.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 300);
+            }, 3500);
+        }
+
+        // 載入指定索引的題目
+        function loadTestContent(index) {
+            const test = testBank[index];
+            document.getElementById('translation-prompt').textContent = test.translationPrompt;
+            document.getElementById('essay-prompt').textContent = test.essayPrompt;
+            document.getElementById('test-counter').textContent = `${index + 1}/${testBank.length}`;
+            document.getElementById('intro-test-badge').textContent = `第 ${index + 1} 回 / 共 ${testBank.length} 回`;
+            
+            // 清空作答區
+            document.getElementById('translation-input').value = '';
+            document.getElementById('essay-input').value = '';
+            updateWordCounts();
+        }
+
+        // 切換新題目
+        function loadNewTest() {
+            currentTestIndex = (currentTestIndex + 1) % testBank.length;
+            loadTestContent(currentTestIndex);
+            
+            // 重置介面狀態
+            document.getElementById('result-area').classList.add('hidden');
+            document.getElementById('loading-area').classList.add('hidden');
+            
+            if (isTestStarted) {
+                document.getElementById('test-area').classList.remove('hidden');
+                resetTimer();
+                startTimer();
+            } else {
+                document.getElementById('intro-card').classList.remove('hidden');
+                document.getElementById('test-area').classList.add('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`已切換至第 ${currentTestIndex + 1} 組模擬試題（共 ${testBank.length} 組）！`);
+        }
+
+        // 開始測驗
+        function startTest() {
+            isTestStarted = true;
+            document.getElementById('intro-card').classList.add('hidden');
+            document.getElementById('test-area').classList.remove('hidden');
+            document.getElementById('timer-container').classList.remove('hidden');
+            resetTimer();
+            startTimer();
+        }
+
+        // 計時器邏輯
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showToast('測驗時間已到！系統將自動為您交卷。');
+                    submitTest(true);
+                    return;
+                }
+                timeLeft--;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 40 * 60;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const display = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            const timerEl = document.getElementById('timer-display');
+            timerEl.textContent = display;
+            
+            if (timeLeft < 300) {
+                timerEl.classList.add('text-rose-600');
+                timerEl.classList.remove('text-slate-700');
+            } else {
+                timerEl.classList.remove('text-rose-600');
+                timerEl.classList.add('text-slate-700');
+            }
+        }
+
+        // 字數計算功能
+        function countEnglishWords(text) {
+            const trimmed = text.trim();
+            if (!trimmed) return 0;
+            return trimmed.split(/\s+/).length;
+        }
+
+        function updateWordCounts() {
+            const transText = document.getElementById('translation-input').value;
+            const essayText = document.getElementById('essay-input').value;
+
+            const transWords = countEnglishWords(transText);
+            const essayWords = countEnglishWords(essayText);
+
+            document.getElementById('trans-word-count').textContent = `${transWords} words`;
+            document.getElementById('essay-word-count').textContent = `${essayWords} words`;
+
+            const statusBadge = document.getElementById('essay-word-status');
+            if (essayWords === 0) {
+                statusBadge.textContent = '尚未作答';
+                statusBadge.className = 'text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600';
+            } else if (essayWords < 100) {
+                statusBadge.textContent = '字數偏少 (目標 120-150)';
+                statusBadge.className = 'text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800';
+            } else if (essayWords <= 180) {
+                statusBadge.textContent = '字數符合標準';
+                statusBadge.className = 'text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+            } else {
+                statusBadge.textContent = '字數略多';
+                statusBadge.className = 'text-xs px-2 py-0.5 rounded bg-indigo-100 text-indigo-800';
+            }
+        }
+
+        function setupWordCounters() {
+            document.getElementById('translation-input').addEventListener('input', updateWordCounts);
+            document.getElementById('essay-input').addEventListener('input', updateWordCounts);
+        }
+
+        // 填入測試範例答案方便體驗
+        function fillSampleAnswer() {
+            const test = testBank[currentTestIndex];
+            document.getElementById('translation-input').value = test.sampleUserTrans;
+            document.getElementById('essay-input').value = test.sampleUserEssay;
+            updateWordCounts();
+            showToast('已填入範例作答內容，您現在可以點擊「交卷並自動對答案」！');
+        }
+
+        // 交卷並呼叫 Gemini API 進行自動閱卷
+        async function submitTest(isAutoSubmit = false) {
+            const userTrans = document.getElementById('translation-input').value.trim();
+            const userEssay = document.getElementById('essay-input').value.trim();
+
+            if (!isAutoSubmit && (!userTrans || !userEssay)) {
+                showToast('請完成「中譯英」與「英文作文」兩部分後再交卷！');
+                return;
+            }
+
+            const userApiKey = getSavedApiKey();
+            if (!userApiKey) {
+                showToast('請先輸入您的 Gemini API Key 才能啟用 AI 自動閱卷！');
+                openApiModal();
+                return;
+            }
+
+            clearInterval(timerInterval);
+            document.getElementById('test-area').classList.add('hidden');
+            document.getElementById('loading-area').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const currentTest = testBank[currentTestIndex];
+
+            try {
+                const gradingResult = await gradeWithGemini(currentTest, userTrans, userEssay, userApiKey);
+                renderResults(currentTest, userTrans, userEssay, gradingResult);
+            } catch (error) {
+                console.error("批改發生錯誤:", error);
+                const fallbackResult = generateFallbackGrading(currentTest, userTrans, userEssay);
+                renderResults(currentTest, userTrans, userEssay, fallbackResult);
+                showToast('API 連線失敗或金鑰無效，已切換至標準參考答案對照模式。');
+            }
+        }
+
+        // 呼叫 Gemini 3 Flash 模型進行結構化 JSON 批改
+        async function gradeWithGemini(testData, userTrans, userEssay, apiKey) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const prompt = `你是一位專業的「全民英檢 (GEPT) 中級寫作測驗」閱卷老師。請根據以下考生的作答內容進行嚴謹、具建設性的批改，並使用繁體中文提供評語與文法解析。
+
+【第一部分：中譯英 (滿分 40 分)】
+中文題目：${testData.translationPrompt}
+參考解答：${testData.translationRef}
+考生作答：${userTrans || "(未作答)"}
+
+【第二部分：英文作文 (滿分 60 分，目標字數 120-150 字)】
+作文題目：${testData.essayPrompt}
+考生作答：${userEssay || "(未作答)"}
+
+請依照全民英檢中級寫作評分標準（滿分為 5 級分，3 級分以上為通過），評估考生的文法正確性、字彙運用、語意連貫度及組織架構。`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            bandScore: {
+                                type: "NUMBER",
+                                description: "全民英檢寫作級分 (1 到 5 之間的數字，可含 0.5，例如 3.5 或 4)"
+                            },
+                            passed: {
+                                type: "BOOLEAN",
+                                description: "是否達到中級通過標準 (3級分以上為 true)"
+                            },
+                            overallComment: {
+                                type: "STRING",
+                                description: "整體寫作表現總評 (繁體中文，約 60-100 字)"
+                            },
+                            translationScore: {
+                                type: "INTEGER",
+                                description: "第一部分中譯英得分 (0-40)"
+                            },
+                            translationFeedback: {
+                                type: "STRING",
+                                description: "針對考生中譯英的詳細批改、指出錯誤並提供修改建議 (繁體中文)"
+                            },
+                            betterTranslation: {
+                                type: "STRING",
+                                description: "針對考生句型優化後的道地英文翻譯"
+                            },
+                            essayScore: {
+                                type: "INTEGER",
+                                description: "第二部分英文作文得分 (0-60)"
+                            },
+                            essayFeedback: {
+                                type: "STRING",
+                                description: "針對考生英文作文的文法訂正、用字建議與段落結構分析 (繁體中文)"
+                            }
+                        },
+                        required: [
+                            "bandScore",
+                            "passed",
+                            "overallComment",
+                            "translationScore",
+                            "translationFeedback",
+                            "betterTranslation",
+                            "essayScore",
+                            "essayFeedback"
+                        ]
+                    }
+                }
+            };
+
+            let retries = 3;
+            let delay = 1000;
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const data = await response.json();
+                    const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!jsonText) throw new Error("Empty response from AI");
+                    return JSON.parse(jsonText);
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // 本地備援評分
+        function generateFallbackGrading(testData, userTrans, userEssay) {
+            const essayWords = countEnglishWords(userEssay);
+            const transWords = countEnglishWords(userTrans);
+            
+            let transScore = transWords > 10 ? 30 : (transWords > 0 ? 15 : 0);
+            let essayScore = essayWords >= 100 ? 48 : (essayWords >= 50 ? 35 : (essayWords > 0 ? 20 : 0));
+            let total = transScore + essayScore;
+            let band = total >= 80 ? 4 : (total >= 60 ? 3 : 2);
+
+            return {
+                bandScore: band,
+                passed: band >= 3,
+                overallComment: `您已完成本次模擬測驗！作文總字數為 ${essayWords} 字。建議您仔細對照下方提供的參考解答與高分範文，觀察關鍵片語與轉折詞的使用方式。`,
+                translationScore: transScore,
+                translationFeedback: "請對照右側的「參考解答」，檢查動詞時態、單複數變化以及介系詞搭配是否準確。",
+                betterTranslation: testData.translationRef,
+                essayScore: essayScore,
+                essayFeedback: `您的作文共 ${essayWords} 字（標準為 120-150 字）。請參考下方高分範文的三段式結構（引言、主文支持細節、結論），並留意連接詞（如 First of all, Secondly, In conclusion）的運用。`
+            };
+        }
+
+        // 渲染批改結果畫面
+        function renderResults(testData, userTrans, userEssay, result) {
+            document.getElementById('loading-area').classList.add('hidden');
+            document.getElementById('result-area').classList.remove('hidden');
+
+            document.getElementById('total-band-score').textContent = result.bandScore;
+            document.getElementById('overall-comment').textContent = result.overallComment;
+            
+            const passBadge = document.getElementById('pass-badge');
+            if (result.passed) {
+                passBadge.textContent = '🎉 達到中級通過標準';
+                passBadge.className = 'mt-2 inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-400 text-emerald-950';
+            } else {
+                passBadge.textContent = '💪 繼續加油 (需達 3 級分)';
+                passBadge.className = 'mt-2 inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-300 text-amber-950';
+            }
+
+            document.getElementById('trans-score-badge').textContent = `得分：${result.translationScore} / 40`;
+            document.getElementById('res-trans-prompt').textContent = testData.translationPrompt;
+            document.getElementById('res-trans-user').textContent = userTrans || "(未作答)";
+            document.getElementById('res-trans-ref').textContent = result.betterTranslation || testData.translationRef;
+            document.getElementById('res-trans-feedback').innerHTML = formatFeedbackText(result.translationFeedback);
+
+            document.getElementById('essay-score-badge').textContent = `得分：${result.essayScore} / 60`;
+            document.getElementById('res-essay-prompt').textContent = testData.essayPrompt;
+            document.getElementById('res-essay-user').textContent = userEssay || "(未作答)";
+            document.getElementById('res-essay-feedback').innerHTML = formatFeedbackText(result.essayFeedback);
+            document.getElementById('res-essay-ref').textContent = testData.essayRef;
+        }
+
+        function formatFeedbackText(text) {
+            if (!text) return '';
+            return text.split('\n')
+                .filter(line => line.trim() !== '')
+                .map(line => `<p>${escapeHtml(line)}</p>`)
+                .join('');
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                 .replace(/&/g, "&amp;")
+                 .replace(/</g, "&lt;")
+                 .replace(/>/g, "&gt;")
+                 .replace(/"/g, "&quot;")
+                 .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

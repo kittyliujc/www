@@ -43,7 +43,7 @@
 			"code": "p00010",
 			"config": {
 				"serverold": "https://iasl2.theway-ai.com:8504",
-				"server": "https://theway-navi-517186668675.asia-east1.run.app",
+				"server": "https://grun-demo.theway-ai.com",
 				"project": "p00010",
 				"mapSource": "1",
 				"usingRemoteResource": "true",
