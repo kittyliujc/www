@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>全民英檢中級寫作模擬測驗 | GEPT Intermediate Writing</title>
+    <title>全民英檢中級寫作與口說模擬測驗 | GEPT Intermediate</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts: Inter 與 Noto Sans TC -->
@@ -33,41 +33,65 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+        .recording-pulse {
+            animation: pulseRing 1.5s infinite;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- 頂部導覽列 -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5 shrink-0">
                 <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">GEPT 全民英檢中級</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">寫作能力模擬測驗與 AI 自動閱卷系統</p>
+                    <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight">GEPT 全民英檢中級</h1>
+                    <p id="header-subtitle" class="text-xs text-slate-500 hidden md:block">寫作與口說能力模擬測驗系統</p>
                 </div>
             </div>
 
+            <!-- 模式切換器 (寫作 / 口說) -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button id="mode-writing-btn" onclick="switchMode('writing')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-600 shadow-sm flex items-center space-x-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    <span>寫作</span>
+                </button>
+                <button id="mode-speaking-btn" onclick="switchMode('speaking')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center space-x-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                    <span>口說</span>
+                </button>
+            </div>
+
             <!-- 測驗狀態與計時器 -->
-            <div class="flex items-center space-x-2 sm:space-x-3">
-                <div id="timer-container" class="hidden flex items-center space-x-2 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+            <div class="flex items-center space-x-1.5 sm:space-x-2.5">
+                <div id="timer-container" class="hidden flex items-center space-x-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span id="timer-display" class="font-mono font-semibold text-sm text-slate-700">40:00</span>
+                    <span id="timer-display" class="font-mono font-semibold text-xs sm:text-sm text-slate-700">40:00</span>
                 </div>
-                <button id="api-key-btn" onclick="openApiModal()" class="text-sm font-medium text-slate-700 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 border border-slate-200 px-3 py-2 rounded-xl transition flex items-center space-x-1.5" title="設定您的 Gemini API Key">
+                <button id="api-key-btn" onclick="openApiModal()" class="text-xs sm:text-sm font-medium text-slate-700 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 border border-slate-200 px-2.5 py-2 rounded-xl transition flex items-center space-x-1.5" title="設定您的 Gemini API Key">
                     <span id="api-status-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                     </svg>
-                    <span class="hidden sm:inline">API 金鑰</span>
+                    <span class="hidden lg:inline">API 金鑰</span>
                 </button>
-                <button id="new-test-btn" onclick="loadNewTest()" class="text-sm font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-xl transition flex items-center space-x-1">
+                <button id="new-test-btn" onclick="loadNewTest()" class="text-xs sm:text-sm font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-2 rounded-xl transition flex items-center space-x-1">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
@@ -88,7 +112,7 @@
                         <span class="inline-block px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-full">測驗規則說明</span>
                         <span id="intro-test-badge" class="inline-block px-3 py-1 bg-slate-100 text-slate-600 text-xs font-semibold rounded-full">第 1 回 / 共 10 回</span>
                     </div>
-                    <h2 class="text-2xl font-bold text-slate-900">中級寫作能力測驗 (40 分鐘)</h2>
+                    <h2 id="intro-title" class="text-2xl font-bold text-slate-900">中級寫作能力測驗 (40 分鐘)</h2>
                 </div>
                 <button id="start-btn" onclick="startTest()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2">
                     <span>開始作答</span>
@@ -97,7 +121,9 @@
                     </svg>
                 </button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600 mb-5">
+            
+            <!-- 寫作規則說明 -->
+            <div id="intro-writing-rules" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600 mb-5">
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
                     <h3 class="font-bold text-slate-800 mb-1 flex items-center">
                         <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center mr-2">1</span>
@@ -113,6 +139,32 @@
                     <p>根據題目提示寫一篇約 <strong>120-150 字</strong>的英文短文。需包含主題句、支持細節與結論，結構須完整。</p>
                 </div>
             </div>
+
+            <!-- 口說規則說明 (預設隱藏) -->
+            <div id="intro-speaking-rules" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-600 mb-5">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-1 flex items-center">
+                        <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center mr-2">1</span>
+                        第一部分：朗讀短文
+                    </h3>
+                    <p>大聲朗讀一篇約 80-100 字的英文短文，測驗發音清晰度、語調與流利度（限時 1 分鐘）。</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-1 flex items-center">
+                        <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center mr-2">2</span>
+                        第二部分：回答問題
+                    </h3>
+                    <p>聆聽 2 道生活與觀點提問並以英文回答，每題作答時間約 15-30 秒，需清楚表達意見與理由。</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-1 flex items-center">
+                        <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center mr-2">3</span>
+                        第三部分：看圖敘述
+                    </h3>
+                    <p>觀察情境圖片並根據提示問題進行完整敘述（作答時間 1.5 分鐘），需涵蓋人、事、時、地、物。</p>
+                </div>
+            </div>
+
             <!-- API Key 設定提醒列 -->
             <div id="api-banner" class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div class="flex items-start space-x-2.5 text-sm text-amber-900">
@@ -129,7 +181,7 @@
             </div>
         </div>
 
-        <!-- 測驗作答區 (預設隱藏，點擊開始作答後顯示) -->
+        <!-- ==================== 寫作測驗作答區 ==================== -->
         <div id="test-area" class="hidden space-y-8 fade-in">
             
             <!-- 第一部分：中譯英 -->
@@ -209,14 +261,164 @@
             </div>
         </div>
 
+        <!-- ==================== 口說測驗作答區 ==================== -->
+        <div id="speaking-area" class="hidden space-y-8 fade-in">
+            
+            <!-- 口說 Part 1: 朗讀短文 -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">Part 1</span>
+                        <h3 class="font-bold text-lg text-slate-800">朗讀短文 (Reading Aloud)</h3>
+                    </div>
+                    <button type="button" onclick="speakText(testBank[currentTestIndex].speaking.readAloud)" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg flex items-center space-x-1 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" clip-rule="evenodd" />
+                        </svg>
+                        <span>聆聽示範發音</span>
+                    </button>
+                </div>
+                <div class="p-6 space-y-5">
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-5">
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">請用自然清晰的語調朗讀下列短文：</p>
+                        <p id="sp-part1-text" class="text-base sm:text-lg text-slate-800 leading-relaxed font-medium font-serif">
+                            <!-- 動態載入 -->
+                        </p>
+                    </div>
+                    <!-- 錄音控制列 -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-rose-50/50 border border-rose-100 rounded-xl p-4">
+                        <div class="flex items-center space-x-3">
+                            <button id="rec-btn-p1" type="button" onclick="toggleRecording('p1')" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center space-x-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                                <span>開始錄音</span>
+                            </button>
+                            <span id="rec-status-p1" class="text-xs font-medium text-slate-500">尚未錄音</span>
+                        </div>
+                        <audio id="audio-playback-p1" controls class="hidden h-9 max-w-full"></audio>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 口說 Part 2: 回答問題 -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">Part 2</span>
+                        <h3 class="font-bold text-lg text-slate-800">回答問題 (Answering Questions)</h3>
+                    </div>
+                    <span class="text-xs font-medium text-slate-500">共 2 題，請以英文完整回答</span>
+                </div>
+                <div class="p-6 space-y-6">
+                    <!-- 問題 1 -->
+                    <div class="border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <span class="text-xs font-bold text-indigo-600 uppercase">Question 1</span>
+                                <p id="sp-q1-text" class="text-base font-semibold text-slate-800 mt-1"></p>
+                            </div>
+                            <button type="button" onclick="speakText(testBank[currentTestIndex].speaking.q1)" class="shrink-0 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg flex items-center space-x-1 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                                <span>播放題目</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-xl p-3">
+                            <div class="flex items-center space-x-3">
+                                <button id="rec-btn-q1" type="button" onclick="toggleRecording('q1')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center space-x-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                                    <span>錄製回答</span>
+                                </button>
+                                <span id="rec-status-q1" class="text-xs font-medium text-slate-500">尚未錄音</span>
+                            </div>
+                            <audio id="audio-playback-q1" controls class="hidden h-8 max-w-full"></audio>
+                        </div>
+                    </div>
+
+                    <!-- 問題 2 -->
+                    <div class="border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <span class="text-xs font-bold text-indigo-600 uppercase">Question 2</span>
+                                <p id="sp-q2-text" class="text-base font-semibold text-slate-800 mt-1"></p>
+                            </div>
+                            <button type="button" onclick="speakText(testBank[currentTestIndex].speaking.q2)" class="shrink-0 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg flex items-center space-x-1 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                                <span>播放題目</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-xl p-3">
+                            <div class="flex items-center space-x-3">
+                                <button id="rec-btn-q2" type="button" onclick="toggleRecording('q2')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center space-x-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                                    <span>錄製回答</span>
+                                </button>
+                                <span id="rec-status-q2" class="text-xs font-medium text-slate-500">尚未錄音</span>
+                            </div>
+                            <audio id="audio-playback-q2" controls class="hidden h-8 max-w-full"></audio>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 口說 Part 3: 看圖敘述 -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">Part 3</span>
+                        <h3 class="font-bold text-lg text-slate-800">看圖敘述 (Picture Description)</h3>
+                    </div>
+                    <span class="text-xs font-medium text-slate-500">建議敘述時間：1 - 1.5 分鐘</span>
+                </div>
+                <div class="p-6 space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                        <!-- 情境插畫 SVG 容器 -->
+                        <div id="sp-picture-svg" class="bg-slate-100 border border-slate-200 rounded-2xl overflow-hidden flex items-center justify-center p-2">
+                            <!-- 動態載入 SVG -->
+                        </div>
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 space-y-2">
+                            <p class="text-xs font-bold text-indigo-800 uppercase tracking-wider">看圖敘述提示 (Prompts)：</p>
+                            <p id="sp-pic-prompt" class="text-sm text-slate-700 leading-relaxed font-medium"></p>
+                            <ul id="sp-pic-questions" class="list-disc list-inside text-xs text-slate-600 space-y-1 pt-1">
+                                <!-- 引導問題 -->
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- 錄音控制列 -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-rose-50/50 border border-rose-100 rounded-xl p-4">
+                        <div class="flex items-center space-x-3">
+                            <button id="rec-btn-p3" type="button" onclick="toggleRecording('p3')" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center space-x-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                                <span>開始錄音</span>
+                            </button>
+                            <span id="rec-status-p3" class="text-xs font-medium text-slate-500">尚未錄音</span>
+                        </div>
+                        <audio id="audio-playback-p3" controls class="hidden h-9 max-w-full"></audio>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 口說交卷按鈕區 -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-2 pb-8">
+                <button id="submit-speaking-btn" onclick="submitSpeakingTest()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-md hover:shadow-lg transition transform active:scale-95 flex items-center justify-center space-x-2 text-base">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                    <span>交卷並讓 AI 批改口說</span>
+                </button>
+            </div>
+        </div>
+
         <!-- 批改載入中畫面 -->
         <div id="loading-area" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center my-8 fade-in">
             <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-indigo-200 border-t-indigo-600 mb-4"></div>
-            <h3 class="text-xl font-bold text-slate-800 mb-2">AI 閱卷老師正在批改您的試卷...</h3>
-            <p class="text-slate-500 text-sm max-w-md mx-auto">正在分析您的文法結構、單字拼寫、語意流暢度與段落組織，並為您準備參考範文，請稍候約 5-10 秒。</p>
+            <h3 id="loading-title" class="text-xl font-bold text-slate-800 mb-2">AI 閱卷老師正在批改您的試卷...</h3>
+            <p id="loading-desc" class="text-slate-500 text-sm max-w-md mx-auto">正在分析您的文法結構、單字拼寫、語意流暢度與段落組織，並為您準備參考範文，請稍候約 5-10 秒。</p>
         </div>
 
-        <!-- 批改結果與參考答案區 -->
+        <!-- ==================== 寫作批改結果區 ==================== -->
         <div id="result-area" class="hidden space-y-8 fade-in pb-12">
             
             <!-- 總分與總評卡片 -->
@@ -329,6 +531,105 @@
                 </button>
             </div>
         </div>
+
+        <!-- ==================== 口說批改結果區 ==================== -->
+        <div id="speaking-result-area" class="hidden space-y-8 fade-in pb-12">
+            <!-- 口說總評卡片 -->
+            <div class="bg-gradient-to-br from-rose-600 to-indigo-700 rounded-2xl shadow-lg text-white p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-white/20 text-white text-xs font-semibold rounded-full mb-3">口說測驗批改報告</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold mb-2">全民英檢中級口說評量結果</h2>
+                        <p id="sp-overall-comment" class="text-rose-100 text-sm sm:text-base leading-relaxed max-w-2xl"></p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 text-center min-w-[160px]">
+                        <div class="text-xs uppercase tracking-wider text-rose-200 font-semibold mb-1">預估級分 (滿分 5 級分)</div>
+                        <div class="flex items-baseline justify-center space-x-1">
+                            <span id="sp-total-band-score" class="text-5xl font-extrabold text-white">-</span>
+                            <span class="text-lg text-rose-200">/ 5</span>
+                        </div>
+                        <div id="sp-pass-badge" class="mt-2 inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-400 text-emerald-950"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 三大指標評分卡 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="text-xs font-bold text-slate-400 uppercase mb-1">發音與語調</div>
+                    <div id="sp-pronunciation-score" class="text-2xl font-extrabold text-indigo-600 mb-2">- / 5</div>
+                    <p id="sp-pronunciation-note" class="text-xs text-slate-600 leading-relaxed"></p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="text-xs font-bold text-slate-400 uppercase mb-1">流利度與連貫性</div>
+                    <div id="sp-fluency-score" class="text-2xl font-extrabold text-indigo-600 mb-2">- / 5</div>
+                    <p id="sp-fluency-note" class="text-xs text-slate-600 leading-relaxed"></p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="text-xs font-bold text-slate-400 uppercase mb-1">文法與字彙運用</div>
+                    <div id="sp-grammar-score" class="text-2xl font-extrabold text-indigo-600 mb-2">- / 5</div>
+                    <p id="sp-grammar-note" class="text-xs text-slate-600 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- 各部分詳細講評與參考回答 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200">
+                    <h3 class="font-bold text-lg text-slate-800">各部分逐題批改與高分參考回答</h3>
+                </div>
+                <div class="p-6 space-y-6">
+                    <!-- Part 1 講評 -->
+                    <div class="border-b border-slate-100 pb-5">
+                        <h4 class="font-bold text-slate-800 mb-2 flex items-center">
+                            <span class="bg-rose-600 text-white text-xs font-bold px-2 py-0.5 rounded mr-2">Part 1</span>
+                            朗讀短文講評
+                        </h4>
+                        <div id="res-sp-p1-feedback" class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl"></div>
+                    </div>
+
+                    <!-- Part 2 講評與參考回答 -->
+                    <div class="border-b border-slate-100 pb-5 space-y-3">
+                        <h4 class="font-bold text-slate-800 flex items-center">
+                            <span class="bg-rose-600 text-white text-xs font-bold px-2 py-0.5 rounded mr-2">Part 2</span>
+                            回答問題講評與參考範例
+                        </h4>
+                        <div id="res-sp-p2-feedback" class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl"></div>
+                        <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-emerald-800 uppercase">高分參考回答 (Sample Answers)</span>
+                                <button type="button" onclick="speakText(document.getElementById('res-sp-p2-sample').innerText)" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline">朗讀參考回答</button>
+                            </div>
+                            <div id="res-sp-p2-sample" class="text-sm text-slate-800 leading-relaxed space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Part 3 講評與參考敘述 -->
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-slate-800 flex items-center">
+                            <span class="bg-rose-600 text-white text-xs font-bold px-2 py-0.5 rounded mr-2">Part 3</span>
+                            看圖敘述講評與高分範本
+                        </h4>
+                        <div id="res-sp-p3-feedback" class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl"></div>
+                        <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-emerald-800 uppercase">看圖敘述參考範本 (Model Description)</span>
+                                <button type="button" onclick="speakText(document.getElementById('res-sp-p3-sample').innerText)" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline">朗讀參考範本</button>
+                            </div>
+                            <p id="res-sp-p3-sample" class="text-sm text-slate-800 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center pt-4">
+                <button onclick="loadNewTest()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3.5 rounded-xl shadow-md hover:shadow-lg transition transform active:scale-95 flex items-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>練習下一組口說題目</span>
+                </button>
+            </div>
+        </div>
     </main>
 
     <!-- API Key 設定 Modal 視窗 -->
@@ -349,7 +650,7 @@
             </div>
             <div class="p-6 space-y-4">
                 <p class="text-sm text-slate-600 leading-relaxed">
-                    為了讓 AI 閱卷老師為您的翻譯與作文批改評分，請輸入您自己的 Google Gemini API Key。
+                    為了讓 AI 閱卷老師為您的翻譯、作文與口說批改評分，請輸入您自己的 Google Gemini API Key。
                 </p>
                 <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-xs text-indigo-900 space-y-1.5">
                     <p class="font-bold">如何取得 API Key？</p>
@@ -391,7 +692,7 @@
     </div>
 
     <script>
-        // 內建精選全民英檢中級題庫 (共 10 組)
+        // 內建精選全民英檢中級題庫 (共 10 組，每組包含完整寫作 + 口說題目與範本)
         const testBank = [
             {
                 id: 1,
@@ -400,7 +701,18 @@
                 sampleUserTrans: "With the fast development of technology, more and more people are used to shop online. It not only saves their time to go to real stores, but also makes them easily compare prices of different brands.",
                 essayPrompt: "許多人喜歡在週末時到戶外走走，也有人偏好待在家裡休息。請寫一篇約 120-150 字的英文短文，說明你週末比較喜歡從事戶外活動還是待在室內，並舉出至少兩個理由來支持你的看法。",
                 essayRef: "When the weekend arrives, people have different ways to relax. While some prefer staying indoors, I definitely enjoy spending my weekends outdoors.\n\nFirst of all, outdoor activities allow me to get close to nature and breathe fresh air. After studying or working in front of a computer all week, hiking in the mountains or jogging in the park helps relieve my stress and refresh my mind. Secondly, going outside provides great opportunities to socialize with friends and family. Whether we are having a picnic or playing basketball together, these shared experiences strengthen our relationships.\n\nIn conclusion, although staying at home is comfortable, I believe that going outdoors on weekends is much more beneficial for both my physical and mental health.",
-                sampleUserEssay: "Everyone likes weekends because we can take a rest. Some people like to stay at home, but I prefer doing outdoor activities on weekends.\n\nFirst, going outside is good for my health. I sit in the classroom all week, so I need to exercise. On Saturday mornings, I usually go jogging in the park or ride a bicycle with my friends. Breathing fresh air makes me feel energetic. Second, outdoor activities help me make more friends. When I play basketball at the court, I can meet many people who have the same hobby as me.\n\nIn short, I think spending time outdoors is the best way to enjoy the weekend. It keeps me healthy and happy."
+                sampleUserEssay: "Everyone likes weekends because we can take a rest. Some people like to stay at home, but I prefer doing outdoor activities on weekends.\n\nFirst, going outside is good for my health. I sit in the classroom all week, so I need to exercise. On Saturday mornings, I usually go jogging in the park or ride a bicycle with my friends. Breathing fresh air makes me feel energetic. Second, outdoor activities help me make more friends. When I play basketball at the court, I can meet many people who have the same hobby as me.\n\nIn short, I think spending time outdoors is the best way to enjoy the weekend. It keeps me healthy and happy.",
+                speaking: {
+                    readAloud: "Online shopping has changed the way people buy things today. Instead of driving to crowded shopping malls, customers can browse thousands of products from the comfort of their homes. With just a few clicks, items can be delivered right to their doorstep within days. However, shoppers should always check customer reviews carefully to avoid buying low-quality goods.",
+                    q1: "How often do you shop online, and what do you usually buy?",
+                    q2: "What is one disadvantage of buying clothes on the internet?",
+                    sampleQ1: "I shop online about twice a month. I usually buy books, daily necessities, and sometimes electronic accessories because they are often cheaper online.",
+                    sampleQ2: "The main disadvantage is that you cannot try the clothes on before buying them, so the size or material might not fit you well when they arrive.",
+                    picScene: "park_picnic",
+                    picPrompt: "請觀察左側圖片，描述圖片中人物正在做什麼、天氣如何，以及他們看起來有什麼感受。",
+                    picQuestions: ["Where are these people and what is the weather like?", "What activities are they doing in the park?", "How do they feel about spending time together?"],
+                    samplePic: "In this picture, a family is enjoying a wonderful weekend picnic in a sunny park. On a large checkered blanket under a green tree, the parents are smiling and preparing sandwiches and fresh fruit. Next to them, their young son and daughter are happily playing with a cute brown dog and a red ball. The sky is clear blue with a few white clouds, and everyone looks very relaxed and joyful."
+                }
             },
             {
                 id: 2,
@@ -409,7 +721,18 @@
                 sampleUserTrans: "Keeping regular exercise habit is very important to our body and mind health. Even if we only spend 30 minutes walking every day, it can reduce stress and make sleep quality better.",
                 essayPrompt: "智慧型手機已成為現代人生活中不可或缺的一部分。請寫一篇約 120-150 字的英文短文，討論智慧型手機帶給學生的「一個主要優點」以及「一個主要缺點」，並說明你認為學生應該如何妥善使用手機。",
                 essayRef: "Smartphones have become an essential part of modern life, especially for students. While they offer great convenience, they also bring certain challenges.\n\nOne major advantage of smartphones is instant access to information. Students can easily look up unfamiliar vocabulary, watch educational videos, and discuss homework with classmates online. However, the biggest disadvantage is distraction. Many students spend too much time playing mobile games or scrolling through social media, which negatively affects their academic performance and sleep.\n\nTo make the best use of smartphones, students should set strict time limits for entertainment and turn off notifications while studying. By exercising self-control, students can enjoy the benefits of technology without letting it control their lives.",
-                sampleUserEssay: "Nowadays, almost every student has a smartphone. It brings both good things and bad things to our life.\n\nThe biggest advantage is that smartphones help us learn easily. When we don't know a word, we can use an online dictionary right away. We can also watch English videos to practice listening. On the other hand, the main disadvantage is that students easily get addicted to games and social media. Sometimes, they stay up late playing on their phones and feel tired in class the next day.\n\nIn my opinion, students should control the time they use smartphones. For example, they should put their phones away when doing homework."
+                sampleUserEssay: "Nowadays, almost every student has a smartphone. It brings both good things and bad things to our life.\n\nThe biggest advantage is that smartphones help us learn easily. When we don't know a word, we can use an online dictionary right away. We can also watch English videos to practice listening. On the other hand, the main disadvantage is that students easily get addicted to games and social media. Sometimes, they stay up late playing on their phones and feel tired in class the next day.\n\nIn my opinion, students should control the time they use smartphones. For example, they should put their phones away when doing homework.",
+                speaking: {
+                    readAloud: "Regular exercise is one of the best gifts you can give to your body. Many people think they need to spend hours at the gym to stay fit, but that is not true. Simple activities like brisk walking, cycling, or swimming for thirty minutes a day can strengthen your heart, boost your energy, and help you sleep much better at night.",
+                    q1: "What kind of exercise do you like to do in your free time?",
+                    q2: "Why do some people find it hard to exercise regularly?",
+                    sampleQ1: "I enjoy jogging and playing badminton with my friends after school. It helps me sweat out my stress and keeps me energetic.",
+                    sampleQ2: "Many people are too busy with schoolwork or office jobs, and when they finally get home, they feel too tired to work out.",
+                    picScene: "library_study",
+                    picPrompt: "請描述圖片中的場景、學生們正在做什麼，以及一位男孩遇到什麼問題。",
+                    picQuestions: ["Where does this scene take place?", "What are the students at the table doing?", "What seems to be the problem with the boy on the right?"],
+                    samplePic: "This scene takes place in a quiet school library. Two students are sitting at a wooden table surrounded by books and laptops. The girl on the left is concentrating hard and taking notes in her notebook. However, the boy sitting next to her has fallen asleep on his textbook with his smartphone beside him, probably because he stayed up too late last night."
+                }
             },
             {
                 id: 3,
@@ -418,7 +741,18 @@
                 sampleUserTrans: "To protect the environment, the government encourages people to use less plastic bags. When we go to supermarket to shop, we should bring our own eco-bags to reduce garbage.",
                 essayPrompt: "每個人在成長過程中都曾面臨過困難或挫折。請寫一篇約 120-150 字的英文短文，分享一次你克服困難的經驗（例如：學習新技能、準備重要考試或解決人際問題），並說明你從中學到了什麼。",
                 essayRef: "Everyone faces challenges as they grow up, and overcoming them makes us stronger. One of the biggest difficulties I ever faced was learning how to swim.\n\nWhen I first started taking swimming lessons, I was terrified of putting my head underwater. I felt frustrated watching my classmates swim smoothly while I could barely float. However, instead of giving up, I decided to practice extra hours every weekend. My coach also encouraged me to take it step by step and focus on my breathing. After two months of hard work, I finally managed to swim across the pool without stopping.\n\nFrom this experience, I learned that fear can be conquered through patience and persistence. Whenever I encounter obstacles now, I remind myself that effort will eventually pay off.",
-                sampleUserEssay: "In our life, we always meet some difficulties. For me, the hardest thing was preparing for an English speech contest last year.\n\nAt first, I was very nervous because I was afraid of speaking in front of many people. I often forgot my lines when I practiced. To solve this problem, I asked my English teacher for help. She taught me how to use body language and speak slowly. I also practiced in front of a mirror every night for three weeks. Finally, I finished the speech smoothly and won third place.\n\nThrough this experience, I learned that practice makes perfect. If we don't give up, we can overcome any difficulty."
+                sampleUserEssay: "In our life, we always meet some difficulties. For me, the hardest thing was preparing for an English speech contest last year.\n\nAt first, I was very nervous because I was afraid of speaking in front of many people. I often forgot my lines when I practiced. To solve this problem, I asked my English teacher for help. She taught me how to use body language and speak slowly. I also practiced in front of a mirror every night for three weeks. Finally, I finished the speech smoothly and won third place.\n\nThrough this experience, I learned that practice makes perfect. If we don't give up, we can overcome any difficulty.",
+                speaking: {
+                    readAloud: "Plastic pollution has become a serious threat to our oceans and wildlife. Every year, millions of tons of plastic waste end up in the sea, harming fish and sea birds. To protect our planet, everyone should take action by bringing reusable shopping bags, carrying a personal water bottle, and recycling properly in daily life.",
+                    q1: "What do you usually do in your daily life to protect the environment?",
+                    q2: "Do you think charging extra money for plastic bags is a good idea? Why?",
+                    sampleQ1: "I always carry my own reusable water bottle and eco-bag when I go out, and I carefully sort paper, cans, and plastic at home.",
+                    sampleQ2: "Yes, I think it is very effective because people will remember to bring their own bags if they have to pay for plastic ones.",
+                    picScene: "beach_cleanup",
+                    picPrompt: "請描述圖片中的志工們正在海邊做什麼，以及這項活動的意義。",
+                    picQuestions: ["Where are these volunteers and what are they holding?", "What is on the sand in front of them?", "Why is this activity meaningful?"],
+                    samplePic: "In the picture, a group of enthusiastic volunteers is participating in a beach cleanup on a bright morning. They are wearing gloves and holding large trash bags to collect plastic bottles, cans, and garbage scattered along the sandy shore. In the background, blue ocean waves are rolling in. Everyone is working together cheerfully to make the beach clean and safe for marine animals."
+                }
             },
             {
                 id: 4,
@@ -427,7 +761,18 @@
                 sampleUserTrans: "Now more and more young people choose to go working holiday abroad after graduating from university. They think this can not only improve foreign language ability, but also experience different cultures.",
                 essayPrompt: "許多高中生或大學生會利用課餘時間打工。請寫一篇約 120-150 字的英文短文，說明你是否贊成學生在學期間打工，並提出至少兩個理由支持你的觀點。",
                 essayRef: "Whether students should take part-time jobs while studying is a widely discussed topic. In my opinion, having a part-time job brings significant benefits to students if they manage their time well.\n\nFirst, working part-time helps students learn the value of money and become more financially independent. Instead of relying completely on their parents, they can earn extra income to pay for their own living expenses. Second, part-time jobs provide valuable work experience and improve communication skills. Dealing with customers and coworkers teaches students responsibility and teamwork, which are essential for their future careers.\n\nIn conclusion, as long as students do not let work interfere with their studies, taking a part-time job is a great way to prepare for adulthood.",
-                sampleUserEssay: "Many students like to have part-time jobs after school. I strongly agree that students should work part-time during their school years.\n\nFirst of all, working helps students earn their own money. When they make money by themselves, they will understand how hard their parents work and learn how to save money. Secondly, a part-time job gives students useful social experience. For example, working at a convenience store or a restaurant teaches them how to talk to different customers politely and solve problems quickly.\n\nOverall, I believe having a part-time job is very helpful for students, as long as they still spend enough time on their schoolwork."
+                sampleUserEssay: "Many students like to have part-time jobs after school. I strongly agree that students should work part-time during their school years.\n\nFirst of all, working helps students earn their own money. When they make money by themselves, they will understand how hard their parents work and learn how to save money. Secondly, a part-time job gives students useful social experience. For example, working at a convenience store or a restaurant teaches them how to talk to different customers politely and solve problems quickly.\n\nOverall, I believe having a part-time job is very helpful for students, as long as they still spend enough time on their schoolwork.",
+                speaking: {
+                    readAloud: "Working part-time during college can be a valuable learning experience for young adults. Besides earning extra pocket money, students learn how to communicate with customers, manage their schedules, and solve unexpected problems. However, it is important not to work too many hours, or their school grades might suffer.",
+                    q1: "What kind of part-time job would you like to try, and why?",
+                    q2: "What is the most important skill a person needs when working in a coffee shop?",
+                    sampleQ1: "I would love to work at a bookstore because I enjoy reading and recommending good books to customers in a quiet environment.",
+                    sampleQ2: "I think patience and good communication skills are the most important, because baristas need to take orders accurately and stay friendly even during busy hours.",
+                    picScene: "cafe_work",
+                    picPrompt: "請描述圖片中咖啡廳的場景、店員正在做什麼，以及顧客的表情。",
+                    picQuestions: ["Who are the people in the picture?", "What is the staff member behind the counter doing?", "What is the customer doing?"],
+                    samplePic: "This picture shows a cozy coffee shop. Behind the counter, a young barista wearing a green apron is smiling warmly while handing a cup of hot coffee to a customer. On the counter, there is a cash register and a display case with delicious pastries. The customer looks pleased as he pays for his drink, creating a friendly and welcoming atmosphere."
+                }
             },
             {
                 id: 5,
@@ -436,7 +781,18 @@
                 sampleUserTrans: "A balanced diet is very important for teenagers' growth. We should eat more fresh vegetables and fruits, and try to avoid eating too much high-sugar drinks and fried food.",
                 essayPrompt: "隨著外送平台的普及，現代人越來越常點外賣而減少在家煮飯。請寫一篇約 120-150 字的英文短文，比較「在家自己煮飯」與「點外送或外食」的差異，並說明你個人偏好哪一種方式及原因。",
                 essayRef: "With the rise of food delivery services, ordering meals has become easier than ever. However, there is a big difference between cooking at home and eating out.\n\nOrdering food is certainly convenient and saves a lot of time, especially for busy workers and students. On the other hand, cooking at home is usually much healthier and more economical. When we prepare our own meals, we can choose fresh ingredients and control the amount of oil and salt used. Personally, I prefer cooking at home because I enjoy the process of creating delicious dishes and sharing them with my family.\n\nIn short, although food delivery offers convenience, home-cooked meals are better for both my health and my wallet.",
-                sampleUserEssay: "Nowadays, food delivery apps are very popular, so many people seldom cook at home. However, I still prefer cooking at home rather than ordering takeout.\n\nEating out or ordering delivery is fast and convenient, especially when we are busy. However, restaurant food often has too much oil, salt, and sugar, which is bad for our health. In contrast, cooking at home allows me to choose healthy ingredients and save a lot of money. Moreover, cooking with my family on weekends is a fun activity that brings us closer together.\n\nTherefore, I think cooking at home is a much better choice for a healthy lifestyle."
+                sampleUserEssay: "Nowadays, food delivery apps are very popular, so many people seldom cook at home. However, I still prefer cooking at home rather than ordering takeout.\n\nEating out or ordering delivery is fast and convenient, especially when we are busy. However, restaurant food often has too much oil, salt, and sugar, which is bad for our health. In contrast, cooking at home allows me to choose healthy ingredients and save a lot of money. Moreover, cooking with my family on weekends is a fun activity that brings us closer together.\n\nTherefore, I think cooking at home is a much better choice for a healthy lifestyle.",
+                speaking: {
+                    readAloud: "Having a balanced diet is essential for maintaining good health and high energy levels. Nutritionists recommend filling half of your plate with colorful vegetables and fruits at every meal. At the same time, we should limit sugary drinks and deep-fried snacks, which can lead to weight gain and other health problems over time.",
+                    q1: "What do you usually eat for breakfast on school days or workdays?",
+                    q2: "Do you prefer eating at home or eating out at restaurants? Why?",
+                    sampleQ1: "I usually have a whole-wheat sandwich with eggs and a glass of unsweetened soy milk for breakfast because it is quick and nutritious.",
+                    sampleQ2: "I prefer eating at home because home-cooked meals are cleaner, healthier, and use much less oil and salt than restaurant food.",
+                    picScene: "family_cooking",
+                    picPrompt: "請描述圖片中一家人在廚房做什麼，以及桌上有什麼食物。",
+                    picQuestions: ["Where are these people and what are they wearing?", "What is each person doing in the kitchen?", "What kind of food can you see on the counter?"],
+                    samplePic: "In this picture, a mother and her two children are cooking together in a bright, modern kitchen. They are all wearing aprons. The mother is chopping fresh vegetables on a cutting board, while her daughter is washing tomatoes in the sink and her son is stirring a pot on the stove. Everyone is smiling and enjoying preparing a healthy family dinner together."
+                }
             },
             {
                 id: 6,
@@ -445,7 +801,18 @@
                 sampleUserTrans: "Reading can not only enrich our knowledge, but also train our focus and imagination. No matter how busy our work or study is, we should take some time to read good books every day.",
                 essayPrompt: "現在許多人習慣透過短影音或社群媒體獲取資訊，而越來越少閱讀長篇文章或書籍。請寫一篇約 120-150 字的英文短文，說明保持「閱讀習慣」的重要性，並分享一本你最喜歡的書或一種你常閱讀的讀物。",
                 essayRef: "In an era dominated by short videos and social media, maintaining a regular reading habit is more important than ever. Reading requires deep thinking, which helps improve our analytical skills and lengthen our attention span.\n\nAmong all types of books, I enjoy reading biographies of successful people the most. One of my favorite books is the biography of Steve Jobs. Through his life story, I learned how passion, creativity, and persistence enabled him to overcome huge failures and change the world with technology. Whenever I feel discouraged, reading his story inspires me to keep moving forward.\n\nIn conclusion, reading opens a window to wisdom, and we should never let digital entertainment replace the joy of reading.",
-                sampleUserEssay: "Today, many people spend hours watching short videos instead of reading books. However, I think keeping a reading habit is still very important because it helps us think deeply and learn new vocabulary.\n\nMy favorite type of book is mystery novels, especially the Sherlock Holmes series. I love reading how Holmes observes small details and uses logic to solve difficult crimes. Whenever I read these stories, I feel like I am solving the puzzle with him, which is very exciting and relaxing after a long day at school.\n\nTo sum up, reading is a wonderful habit that brings both knowledge and enjoyment to our lives."
+                sampleUserEssay: "Today, many people spend hours watching short videos instead of reading books. However, I think keeping a reading habit is still very important because it helps us think deeply and learn new vocabulary.\n\nMy favorite type of book is mystery novels, especially the Sherlock Holmes series. I love reading how Holmes observes small details and uses logic to solve difficult crimes. Whenever I read these stories, I feel like I am solving the puzzle with him, which is very exciting and relaxing after a long day at school.\n\nTo sum up, reading is a wonderful habit that brings both knowledge and enjoyment to our lives.",
+                speaking: {
+                    readAloud: "Reading books is like taking a journey without leaving your chair. Through stories and articles, we can explore distant lands, understand different cultures, and learn from the wisdom of great thinkers. Even reading for just twenty minutes before bedtime can calm your mind and help you build a richer vocabulary.",
+                    q1: "What kind of books or magazines do you enjoy reading the most?",
+                    q2: "Do you prefer reading printed books or e-books on a tablet? Why?",
+                    sampleQ1: "I enjoy reading science fiction and mystery novels the most because the exciting plots always keep me curious until the very last page.",
+                    sampleQ2: "I prefer printed books because I like the smell of paper and turning the pages, and it doesn't hurt my eyes like staring at a screen.",
+                    picScene: "bookstore_reading",
+                    picPrompt: "請描述圖片中書店的環境以及顧客們正在做什麼。",
+                    picQuestions: ["What kind of store is shown in the picture?", "What are the people in the store doing?", "How would you describe the atmosphere of this place?"],
+                    samplePic: "This picture shows a quiet and cozy bookstore with tall wooden bookshelves filled with colorful books. On the left, a young woman is standing near a shelf, carefully reading the summary of a novel. On the right, a man is sitting on a comfortable chair with a book open in his hands. The warm lighting makes the bookstore look very peaceful and inviting."
+                }
             },
             {
                 id: 7,
@@ -454,7 +821,18 @@
                 sampleUserTrans: "Taking public transportation can not only reduce air pollution, but also avoid traffic jams during rush hours. So the government is improving bus and MRT systems to attract more people to take.",
                 essayPrompt: "交通擁擠是許多大城市面臨的共同問題。請寫一篇約 120-150 字的英文短文，說明造成城市交通擁擠的原因，並提出至少兩個改善交通問題的具體建議。",
                 essayRef: "Traffic congestion has become a serious problem in many big cities around the world. One major cause is the growing number of private cars and scooters, as many commuters prefer the convenience of driving alone.\n\nTo solve this issue, two effective measures can be taken. First, the government should improve public transportation by offering more frequent bus routes and discounted transit passes, encouraging people to leave their cars at home. Second, companies and schools can promote carpooling or flexible working hours so that fewer vehicles are on the road at the same time during rush hours.\n\nIn conclusion, solving traffic congestion requires cooperation between the government and citizens. With better planning, our cities can become cleaner and more livable.",
-                sampleUserEssay: "Traffic jams are a big problem in many big cities. The main reason is that too many people drive their own cars or ride scooters to work every day.\n\nTo improve this situation, I have two suggestions. First, the government should make public transportation more convenient and cheaper. If buses and trains arrive on time and cover more areas, more people will choose to take them. Second, we should encourage people to ride bicycles for short distances by building safer bike lanes. This is not only good for traffic, but also good for the environment.\n\nI believe that if everyone uses private cars less, the traffic in our city will become much smoother."
+                sampleUserEssay: "Traffic jams are a big problem in many big cities. The main reason is that too many people drive their own cars or ride scooters to work every day.\n\nTo improve this situation, I have two suggestions. First, the government should make public transportation more convenient and cheaper. If buses and trains arrive on time and cover more areas, more people will choose to take them. Second, we should encourage people to ride bicycles for short distances by building safer bike lanes. This is not only good for traffic, but also good for the environment.\n\nI believe that if everyone uses private cars less, the traffic in our city will become much smoother.",
+                speaking: {
+                    readAloud: "Public transportation plays a vital role in modern cities. When more commuters choose to ride buses, subways, or trains instead of driving private cars, traffic jams decrease significantly and the air becomes much cleaner. In addition, taking the train allows passengers to read, listen to music, or relax during their daily commute.",
+                    q1: "How do you usually go to school or work, and how long does it take?",
+                    q2: "What can the government do to encourage more people to take public transportation?",
+                    sampleQ1: "I usually take the MRT and then walk for five minutes to get to school. The whole trip takes about thirty minutes.",
+                    sampleQ2: "The government can offer lower ticket prices, increase bus frequency during rush hours, and build more convenient transfer stations.",
+                    picScene: "mrt_station",
+                    picPrompt: "請描述圖片中捷運站月台的景象以及乘客們的行為。",
+                    picQuestions: ["Where are these people waiting?", "How are the passengers lining up on the platform?", "What is arriving at the station?"],
+                    samplePic: "In this picture, several commuters are waiting on a clean and modern MRT station platform. A silver and blue train is arriving at the station. All the passengers are standing neatly behind the yellow safety line, waiting for the doors to open so people can exit first. A businessman in a suit is checking his watch while a student with a backpack listens to music."
+                }
             },
             {
                 id: 8,
@@ -463,7 +841,18 @@
                 sampleUserTrans: "Good time management is one of the keys to success. If we can plan our daily to-do list early and finish them step by step, we can increase work efficiency and reduce worry.",
                 essayPrompt: "許多學生常在考試前夕才臨時抱佛腳，導致睡眠不足且表現失常。請寫一篇約 120-150 字的英文短文，分享你平時如何管理時間以兼顧課業與休閒活動。",
                 essayRef: "Good time management is essential for students to balance schoolwork and leisure activities. Without a clear plan, it is easy to procrastinate and end up cramming the night before an exam.\n\nTo manage my time effectively, I always make a weekly schedule every Sunday evening. I list all my assignments and upcoming tests, and then assign specific time slots for studying each day. While studying, I put my phone in another room to avoid distractions. Once I finish my daily goals, I reward myself by watching a movie or hanging out with friends.\n\nBy sticking to this routine, I can stay on top of my studies while still enjoying plenty of free time to relax.",
-                sampleUserEssay: "Time management is very important for students. If we don't manage our time well, we might stay up late before exams and get bad grades.\n\nTo balance my studies and free time, I usually write a to-do list every morning. I always finish the most important homework right after I get home from school. While I am studying, I turn off my phone notifications so I can focus better. After finishing my work, I spend one hour playing video games or listening to music to relax.\n\nIn my opinion, making a good plan helps us finish work faster and gives us more time to enjoy our hobbies."
+                sampleUserEssay: "Time management is very important for students. If we don't manage our time well, we might stay up late before exams and get bad grades.\n\nTo balance my studies and free time, I usually write a to-do list every morning. I always finish the most important homework right after I get home from school. While I am studying, I turn off my phone notifications so I can focus better. After finishing my work, I spend one hour playing video games or listening to music to relax.\n\nIn my opinion, making a good plan helps us finish work faster and gives us more time to enjoy our hobbies.",
+                speaking: {
+                    readAloud: "Learning how to manage your time wisely is an essential skill for both students and workers. By writing down a daily to-do list and tackling the most important tasks first, you can avoid last-minute panic. Remember to take short breaks between study sessions so your brain can stay sharp and focused.",
+                    q1: "Do you use a planner or a phone app to organize your daily schedule?",
+                    q2: "What do you usually do when you have too many assignments to finish?",
+                    sampleQ1: "Yes, I use a calendar app on my phone to record assignment deadlines and set reminders so I never forget important tasks.",
+                    sampleQ2: "When I have a lot of work, I break it into smaller parts and finish the most urgent assignment first without checking social media.",
+                    picScene: "desk_planning",
+                    picPrompt: "請描述圖片中書桌上的物品以及這位學生正在做什麼。",
+                    picQuestions: ["What is the student sitting at the desk doing?", "What items can you see on the desk and wall?", "What time is shown on the clock?"],
+                    samplePic: "This picture shows a student sitting at a tidy study desk in her bedroom. She is writing a weekly schedule in her notebook with a pen, and there is a laptop and a cup of tea beside her. On the wall above the desk, there is a calendar with important dates circled in red, and the clock shows eight o'clock in the evening. She looks focused and well-organized."
+                }
             },
             {
                 id: 9,
@@ -472,7 +861,18 @@
                 sampleUserTrans: "Traveling can not only let us stay away from daily life stress, but also let us see natural wonders and historical places around the world, and learn to respect different cultures.",
                 essayPrompt: "有些人喜歡參加旅行社安排的團體旅遊，有些人則偏好自己規劃行程的自助旅行。請寫一篇約 120-150 字的英文短文，說明你比較喜歡哪一種旅遊方式，並舉出至少兩個理由。",
                 essayRef: "When it comes to traveling, people have different preferences between package tours and independent travel. Personally, I much prefer independent travel for two main reasons.\n\nFirst, independent travel offers complete flexibility. I can design my own itinerary based on my personal interests and stay longer at places I truly enjoy, without being rushed by a tour guide. Second, planning a trip by myself allows me to experience the local culture more deeply. Taking local trains, eating at small neighborhood restaurants, and chatting with local residents make the journey much more memorable.\n\nAlthough independent travel requires more preparation, the freedom and unique experiences it brings make every effort worthwhile.",
-                sampleUserEssay: "People have different ways to travel. Some like joining tour groups, while others prefer traveling on their own. For me, I like independent travel much better.\n\nFirst, traveling by myself gives me more freedom. I can decide where to go, what to eat, and how long to stay at each place. I don't have to wake up early just to follow a strict schedule. Second, independent travel helps me become more independent and learn new things. When I book hotels and find directions by myself, I feel a great sense of achievement.\n\nIn conclusion, I think planning my own trip is more exciting and meaningful than joining a tour group."
+                sampleUserEssay: "People have different ways to travel. Some like joining tour groups, while others prefer traveling on their own. For me, I like independent travel much better.\n\nFirst, traveling by myself gives me more freedom. I can decide where to go, what to eat, and how long to stay at each place. I don't have to wake up early just to follow a strict schedule. Second, independent travel helps me become more independent and learn new things. When I book hotels and find directions by myself, I feel a great sense of achievement.\n\nIn conclusion, I think planning my own trip is more exciting and meaningful than joining a tour group.",
+                speaking: {
+                    readAloud: "Traveling to a new place is always an exciting adventure. It gives us the chance to step out of our comfort zone, taste unfamiliar local dishes, and admire famous landmarks in person. Even if we get lost along the way, asking friendly locals for directions often turns into our favorite memory of the trip.",
+                    q1: "Which city or country would you like to visit most in the future, and why?",
+                    q2: "What is the most important thing to prepare before going on a trip?",
+                    sampleQ1: "I would love to visit Kyoto in Japan because I am fascinated by its traditional temples, beautiful cherry blossoms, and delicious matcha desserts.",
+                    sampleQ2: "I think checking the weather forecast and booking accommodations in advance are the most important things to ensure a smooth and safe trip.",
+                    picScene: "tourist_map",
+                    picPrompt: "請描述圖片中兩位遊客在街上做什麼，以及誰正在幫助他們。",
+                    picQuestions: ["Who are the people standing on the street corner?", "What are the two tourists holding?", "What is the local resident doing to help them?"],
+                    samplePic: "In this picture, two tourists carrying backpacks are standing on a city street corner looking at a paper map. They look a little confused about which way to go. Next to them, a friendly local man is smiling and pointing down the street to give them directions. Behind them, there is a historic clock tower and a quaint cafe."
+                }
             },
             {
                 id: 10,
@@ -481,15 +881,226 @@
                 sampleUserTrans: "In modern workplaces, good teamwork ability is as important as professional skills. When team members are willing to listen to each other and support each other, any hard task can be finished smoothly.",
                 essayPrompt: "在學校裡，老師經常指派分組報告或團隊活動。請寫一篇約 120-150 字的英文短文，分享一次你與同學合作完成任務的經驗，並說明你認為成功的團隊合作需要具備什麼條件。",
                 essayRef: "Teamwork is an essential skill both in school and in the workplace. Last semester, my classmates and I worked together on a science project about renewable energy, which taught me a lot about cooperation.\n\nAt the beginning, we had different ideas and struggled to make progress. To solve this problem, we held a meeting to listen to everyone's opinions and divided the tasks based on each member's strengths. Those who were good at research gathered data, while others focused on designing slides and presenting. Thanks to clear communication and mutual trust, we won first prize in class.\n\nFrom this experience, I realized that successful teamwork requires open communication, responsibility, and respect for every member's contribution.",
-                sampleUserEssay: "In school, we often have to work in groups. Last month, my classmates and I worked together to prepare an English drama performance.\n\nAt first, we were worried because we didn't have much time. However, our group leader divided the work fairly. Two members wrote the script, three acted on stage, and I was responsible for making the props and music. Whenever someone had a problem, we discussed it together and helped each other out. Finally, our performance was a big success.\n\nI believe that good communication and helping each other are the most important keys to successful teamwork."
+                sampleUserEssay: "In school, we often have to work in groups. Last month, my classmates and I worked together to prepare an English drama performance.\n\nAt first, we were worried because we didn't have much time. However, our group leader divided the work fairly. Two members wrote the script, three acted on stage, and I was responsible for making the props and music. Whenever someone had a problem, we discussed it together and helped each other out. Finally, our performance was a big success.\n\nI believe that good communication and helping each other are the most important keys to successful teamwork.",
+                speaking: {
+                    readAloud: "Great achievements are rarely accomplished by one person alone. Whether in a sports team, a school club, or a company, teamwork allows people with different talents to combine their strengths. When team members communicate openly and respect each other's ideas, they can solve complex problems much faster and more creatively.",
+                    q1: "Do you prefer working alone or working in a team on school projects?",
+                    q2: "What should a team do when two members disagree on an idea?",
+                    sampleQ1: "I prefer working in a team because brainstorming with teammates always brings fresh ideas, and we can divide the workload fairly.",
+                    sampleQ2: "They should calmly listen to both sides, compare the pros and cons of each idea, and vote or combine the best parts of both.",
+                    picScene: "team_meeting",
+                    picPrompt: "請描述圖片中會議室裡的團隊成員正在做什麼，以及白板上的內容。",
+                    picQuestions: ["Where are these four colleagues gathered?", "What is the woman standing near the whiteboard doing?", "How are the other team members reacting?"],
+                    samplePic: "This picture shows four team members having a productive meeting in a bright office. A woman is standing next to a whiteboard filled with colorful charts and notes, pointing at a graph to explain her idea. Around the table, her three colleagues are listening attentively, taking notes, and smiling in agreement. The atmosphere looks cooperative and energetic."
+                }
             }
         ];
 
+        // 10 組情境插畫 SVG 生成器 (供口說第三部分「看圖敘述」使用)
+        function getPictureSVG(scene) {
+            const svgs = {
+                park_picnic: `<svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl">
+                    <rect width="400" height="160" fill="#bae6fd"/>
+                    <circle cx="340" cy="45" r="24" fill="#fde047"/>
+                    <path d="M50 50 Q65 35 80 50 Q95 35 110 50 Z" fill="#ffffff" opacity="0.8"/>
+                    <rect y="150" width="400" height="110" fill="#86efac"/>
+                    <!-- 大樹 -->
+                    <rect x="45" y="95" width="18" height="65" fill="#92400e"/>
+                    <circle cx="54" cy="80" r="42" fill="#22c55e"/>
+                    <circle cx="32" cy="95" r="28" fill="#16a34a"/>
+                    <circle cx="76" cy="95" r="28" fill="#16a34a"/>
+                    <!-- 野餐墊 -->
+                    <polygon points="110,220 270,220 250,175 130,175" fill="#f87171"/>
+                    <polygon points="130,175 190,175 180,220 110,220" fill="#fecaca" opacity="0.6"/>
+                    <!-- 爸爸媽媽 -->
+                    <circle cx="155" cy="155" r="12" fill="#fed7aa"/>
+                    <rect x="143" y="168" width="24" height="25" rx="6" fill="#3b82f6"/>
+                    <circle cx="215" cy="158" r="11" fill="#fed7aa"/>
+                    <rect x="204" y="170" width="22" height="24" rx="6" fill="#ec4899"/>
+                    <!-- 食物籃 -->
+                    <rect x="176" y="182" width="22" height="14" rx="3" fill="#b45309"/>
+                    <!-- 小孩與小狗玩球 -->
+                    <circle cx="305" cy="175" r="10" fill="#fed7aa"/>
+                    <rect x="296" y="186" width="18" height="22" rx="5" fill="#f59e0b"/>
+                    <circle cx="342" cy="202" r="9" fill="#ef4444"/>
+                    <ellipse cx="365" cy="205" rx="12" ry="8" fill="#92400e"/>
+                    <circle cx="375" cy="197" r="7" fill="#92400e"/>
+                </svg>`,
+                library_study: `<svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl">
+                    <rect width="400" height="260" fill="#f1f5f9"/>
+                    <!-- 書架背景 -->
+                    <rect x="20" y="25" width="110" height="145" fill="#cbd5e1" rx="4"/>
+                    <rect x="30" y="40" width="15" height="30" fill="#6366f1"/><rect x="48" y="40" width="12" height="30" fill="#ec4899"/><rect x="63" y="40" width="18" height="30" fill="#10b981"/>
+                    <rect x="30" y="90" width="14" height="30" fill="#f59e0b"/><rect x="47" y="90" width="16" height="30" fill="#3b82f6"/>
+                    <!-- 桌子 -->
+                    <rect x="60" y="170" width="280" height="14" rx="4" fill="#b45309"/>
+                    <rect x="85" y="184" width="12" height="65" fill="#92400e"/>
+                    <rect x="303" y="184" width="12" height="65" fill="#92400e"/>
+                    <!-- 認真唸書的女生 -->
+                    <circle cx="145" cy="115" r="15" fill="#fed7aa"/>
+                    <path d="M130 112 Q145 90 160 112" fill="#1e293b"/>
+                    <rect x="128" y="132" width="34" height="38" rx="8" fill="#6366f1"/>
+                    <rect x="120" y="162" width="45" height="8" fill="#ffffff" stroke="#94a3b8"/>
+                    <!-- 趴著睡覺的男生 -->
+                    <rect x="225" y="138" width="46" height="32" rx="8" fill="#10b981"/>
+                    <circle cx="242" cy="158" r="14" fill="#fed7aa"/>
+                    <rect x="220" y="164" width="52" height="6" fill="#fef08a"/>
+                    <text x="262" y="132" font-size="14" font-weight="bold" fill="#64748b">Zzz...</text>
+                </svg>`,
+                beach_cleanup: `<svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl">
+                    <rect width="400" height="110" fill="#7dd3fc"/>
+                    <rect y="110" width="400" height="55" fill="#0284c7"/>
+                    <rect y="165" width="400" height="95" fill="#fde68a"/>
+                    <circle cx="65" cy="45" r="22" fill="#fef08a"/>
+                    <!-- 志工 1 -->
+                    <circle cx="135" cy="145" r="13" fill="#fed7aa"/>
+                    <rect x="122" y="160" width="26" height="35" rx="6" fill="#22c55e"/>
+                    <path d="M152 185 Q165 185 162 215 L145 215 Z" fill="#1e293b"/>
+                    <!-- 志工 2 -->
+                    <circle cx="245" cy="150" r="13" fill="#fed7aa"/>
+                    <rect x="232" y="165" width="26" height="35" rx="6" fill="#3b82f6"/>
+                    <!-- 海灘上的瓶罐垃圾 -->
+                    <rect x="185" y="212" width="16" height="8" rx="2" fill="#ef4444" transform="rotate(-15 185 212)"/>
+                    <rect x="295" y="205" width="18" height="8" rx="3" fill="#ffffff" stroke="#94a3b8"/>
+                    <circle cx="330" cy="222" r="6" fill="#f97316"/>
+                </svg>`,
+                cafe_work: `<svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl">
+                    <rect width="400" height="260" fill="#fef3c7"/>
+                    <!-- 菜單看板 -->
+                    <rect x="45" y="30" width="110" height="65" rx="4" fill="#1e293b"/>
+                    <text x="65" y="58" font-size="13" fill="#fde047" font-weight="bold">COFFEE MENU</text>
+                    <line x1="60" y1="70" x2="140" y2="70" stroke="#94a3b8" stroke-width="2"/>
+                    <line x1="60" y1="82" x2="120" y2="82" stroke="#94a3b8" stroke-width="2"/>
+                    <!-- 櫃檯 -->
+                    <rect x="30" y="165" width="340" height="80" fill="#92400e" rx="6"/>
+                    <!-- 店員 -->
+                    <circle cx="130" cy="115" r="15" fill="#fed7aa"/>
+                    <rect x="114" y="132" width="32" height="33" rx="6" fill="#15803d"/>
+                    <!-- 咖啡杯 -->
+                    <rect x="175" y="147" width="14" height="18" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
+                    <!-- 顧客 -->
+                    <circle cx="265" cy="112" r="16" fill="#fed7aa"/>
+                    <rect x="247" y="130" width="36" height="45" rx="8" fill="#3b82f6"/>
+                </svg>`,
+                family_cooking: `<svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl">
+                    <rect width="400" height="260" fill="#ffedd5"/>
+                    <rect x="40" y="35" width="320" height="55" rx="6" fill="#fed7aa"/>
+                    <!-- 流理台 -->
+                    <rect x="30" y="165" width="340" height="85" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                    <!-- 媽媽 -->
+                    <circle cx="125" cy="115" r="15" fill="#fed7aa"/>
+                    <rect x="108" y="132" width="34" height="33" rx="6" fill="#ec4899"/>
+                    <!-- 孩子 1 -->
+                    <circle cx="205" cy="128" r="12" fill="#fed7aa"/>
+                    <rect x="192" y="142" width="26" height="23" rx="5" fill="#3b82f6"/>
+                    <!-- 孩子 2 -->
+                    <circle cx="275" cy="125" r="13" fill="#fed7aa"/>
+                    <rect x="261" y="140" width="28" height="25" rx="5" fill="#10b981"/>
+                    <!-- 鍋子與蔬菜 -->
+                    <rect x="295" y="148" width="34" height="17" rx="3" fill="#475569"/>
+                    <circle cx="160" cy="160" r="6" fill="#ef4444"/>
+                    <circle cx="172" cy="160" r="6" fill="#22c55e"/>
+                </svg>`,
+                bookstore_reading: `<svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl">
+                    <rect width="400" height="260" fill="#fefce8"/>
+                    <!-- 大書櫃 -->
+                    <rect x="30" y="25" width="140" height="210" fill="#92400e" rx="4"/>
+                    <rect x="42" y="40" width="116" height="45" fill="#fef3c7"/>
+                    <rect x="42" y="100" width="116" height="45" fill="#fef3c7"/>
+                    <rect x="42" y="160" width="116" height="45" fill="#fef3c7"/>
+                    <!-- 站著看書的女生 -->
+                    <circle cx="215" cy="105" r="14" fill="#fed7aa"/>
+                    <rect x="200" y="121" width="30" height="55" rx="6" fill="#8b5cf6"/>
+                    <rect x="225" y="130" width="18" height="22" fill="#ffffff" stroke="#64748b"/>
+                    <!-- 坐著看書的男生 -->
+                    <rect x="285" y="165" width="65" height="55" rx="10" fill="#f59e0b"/>
+                    <circle cx="315" cy="125" r="14" fill="#fed7aa"/>
+                    <rect x="300" y="141" width="30" height="40" rx="6" fill="#0ea5e9"/>
+                </svg>`,
+                mrt_station: `<svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl">
+                    <rect width="400" height="175" fill="#e2e8f0"/>
+                    <rect y="175" width="400" height="85" fill="#94a3b8"/>
+                    <line x1="0" y1="185" x2="400" y2="185" stroke="#facc15" stroke-width="5"/>
+                    <!-- 捷運列車 -->
+                    <rect x="20" y="65" width="185" height="105" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+                    <rect x="20" y="130" width="185" height="16" fill="#2563eb"/>
+                    <rect x="40" y="82" width="45" height="35" rx="4" fill="#38bdf8"/>
+                    <rect x="105" y="82" width="45" height="35" rx="4" fill="#38bdf8"/>
+                    <!-- 排隊乘客 -->
+                    <circle cx="255" cy="120" r="13" fill="#fed7aa"/>
+                    <rect x="242" y="135" width="26" height="45" rx="5" fill="#1e293b"/>
+                    <circle cx="310" cy="124" r="12" fill="#fed7aa"/>
+                    <rect x="298" y="138" width="24" height="42" rx="5" fill="#f43f5e"/>
+                </svg>`,
+                desk_planning: `<svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl">
+                    <rect width="400" height="260" fill="#eef2ff"/>
+                    <!-- 牆上時鐘與月曆 -->
+                    <circle cx="95" cy="65" r="24" fill="#ffffff" stroke="#4f46e5" stroke-width="3"/>
+                    <line x1="95" y1="65" x2="95" y2="50" stroke="#1e293b" stroke-width="2"/>
+                    <line x1="95" y1="65" x2="108" y2="65" stroke="#1e293b" stroke-width="2"/>
+                    <rect x="260" y="38" width="75" height="58" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+                    <rect x="260" y="38" width="75" height="16" rx="4" fill="#ef4444"/>
+                    <!-- 書桌 -->
+                    <rect x="50" y="185" width="300" height="14" rx="4" fill="#d97706"/>
+                    <!-- 學生 -->
+                    <circle cx="195" cy="122" r="16" fill="#fed7aa"/>
+                    <rect x="175" y="140" width="40" height="45" rx="8" fill="#4f46e5"/>
+                    <!-- 筆電與筆記本 -->
+                    <polygon points="105,185 155,185 148,155 98,155" fill="#64748b"/>
+                    <rect x="225" y="177" width="45" height="8" fill="#fef08a"/>
+                </svg>`,
+                tourist_map: `<svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl">
+                    <rect width="400" height="185" fill="#e0f2fe"/>
+                    <rect y="185" width="400" height="75" fill="#cbd5e1"/>
+                    <!-- 鐘樓背景 -->
+                    <rect x="285" y="45" width="65" height="140" fill="#fed7aa"/>
+                    <polygon points="280,45 355,45 317,15" fill="#b45309"/>
+                    <circle cx="317" cy="78" r="16" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                    <!-- 兩位遊客看地圖 -->
+                    <circle cx="105" cy="115" r="14" fill="#fed7aa"/>
+                    <rect x="91" y="131" width="28" height="54" rx="6" fill="#f97316"/>
+                    <circle cx="155" cy="118" r="13" fill="#fed7aa"/>
+                    <rect x="142" y="133" width="26" height="52" rx="6" fill="#06b6d4"/>
+                    <!-- 紙本地圖 -->
+                    <polygon points="115,145 148,142 152,168 118,170" fill="#fef08a" stroke="#ca8a04"/>
+                    <!-- 熱心指路的當地人 -->
+                    <circle cx="225" cy="115" r="14" fill="#fed7aa"/>
+                    <rect x="211" y="131" width="28" height="54" rx="6" fill="#10b981"/>
+                    <line x1="239" y1="142" x2="272" y2="132" stroke="#fed7aa" stroke-width="5" stroke-linecap="round"/>
+                </svg>`,
+                team_meeting: `<svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl">
+                    <rect width="400" height="260" fill="#f8fafc"/>
+                    <!-- 白板 -->
+                    <rect x="45" y="30" width="150" height="95" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="3"/>
+                    <polyline points="65,105 95,80 125,90 165,50" fill="none" stroke="#10b981" stroke-width="4"/>
+                    <!-- 簡報者 -->
+                    <circle cx="215" cy="95" r="14" fill="#fed7aa"/>
+                    <rect x="200" y="111" width="30" height="55" rx="6" fill="#6366f1"/>
+                    <!-- 會議桌與組員 -->
+                    <rect x="110" y="175" width="240" height="14" rx="4" fill="#cbd5e1"/>
+                    <circle cx="155" cy="145" r="12" fill="#fed7aa"/>
+                    <rect x="143" y="158" width="24" height="17" fill="#ec4899"/>
+                    <circle cx="285" cy="145" r="12" fill="#fed7aa"/>
+                    <rect x="273" y="158" width="24" height="17" fill="#0ea5e9"/>
+                    <circle cx="330" cy="148" r="12" fill="#fed7aa"/>
+                    <rect x="318" y="161" width="24" height="14" fill="#f59e0b"/>
+                </svg>`
+            };
+            return svgs[scene] || svgs.park_picnic;
+        }
+
         const API_KEY_STORAGE = 'gept_gemini_api_key';
+        let currentMode = 'writing'; // 'writing' | 'speaking'
         let currentTestIndex = 0;
         let timerInterval = null;
-        let timeLeft = 40 * 60; // 40分鐘 (秒)
+        let timeLeft = 40 * 60;
         let isTestStarted = false;
+
+        // 錄音狀態儲存
+        let mediaRecorder = null;
+        let activeRecKey = null;
+        let audioChunks = [];
+        let recordedBlobs = { p1: null, q1: null, q2: null, p3: null };
 
         // 初始化頁面
         window.onload = function() {
@@ -497,6 +1108,46 @@
             setupWordCounters();
             updateApiKeyUI();
         };
+
+        // 切換測驗模式 (寫作 / 口說)
+        function switchMode(mode) {
+            if (currentMode === mode) return;
+            stopAnyActiveRecording();
+            clearInterval(timerInterval);
+            currentMode = mode;
+            isTestStarted = false;
+
+            const wBtn = document.getElementById('mode-writing-btn');
+            const sBtn = document.getElementById('mode-speaking-btn');
+
+            if (mode === 'writing') {
+                wBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-600 shadow-sm flex items-center space-x-1';
+                sBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center space-x-1';
+                document.getElementById('intro-title').textContent = '中級寫作能力測驗 (40 分鐘)';
+                document.getElementById('intro-writing-rules').classList.remove('hidden');
+                document.getElementById('intro-speaking-rules').classList.add('hidden');
+                timeLeft = 40 * 60;
+            } else {
+                sBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-rose-600 shadow-sm flex items-center space-x-1';
+                wBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center space-x-1';
+                document.getElementById('intro-title').textContent = '中級口說能力測驗 (15 分鐘)';
+                document.getElementById('intro-writing-rules').classList.add('hidden');
+                document.getElementById('intro-speaking-rules').classList.remove('hidden');
+                timeLeft = 15 * 60;
+            }
+
+            // 隱藏所有作答與結果區，回到說明卡
+            document.getElementById('intro-card').classList.remove('hidden');
+            document.getElementById('test-area').classList.add('hidden');
+            document.getElementById('speaking-area').classList.add('hidden');
+            document.getElementById('result-area').classList.add('hidden');
+            document.getElementById('speaking-result-area').classList.add('hidden');
+            document.getElementById('loading-area').classList.add('hidden');
+            document.getElementById('timer-container').classList.add('hidden');
+
+            loadTestContent(currentTestIndex);
+            showToast(mode === 'writing' ? '已切換至「寫作測驗」模式' : '已切換至「口說測驗」模式');
+        }
 
         // API Key 管理功能 (localStorage)
         function getSavedApiKey() {
@@ -551,25 +1202,21 @@
             showToast('已清除儲存的 API Key。');
         }
 
-        // 顯示自訂提示訊息 (取代 alert)
+        let toastTimeout = null;
         function showToast(message) {
             const toast = document.getElementById('toast-msg');
             const toastText = document.getElementById('toast-text');
+            if (!toast || !toastText) return;
             toastText.textContent = message;
-            toast.classList.remove('hidden');
-            setTimeout(() => {
-                toast.classList.remove('translate-y-4', 'opacity-0');
-            }, 10);
-
-            setTimeout(() => {
+            toast.classList.remove('hidden', 'translate-y-4', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
                 toast.classList.add('translate-y-4', 'opacity-0');
-                setTimeout(() => {
-                    toast.classList.add('hidden');
-                }, 300);
+                setTimeout(() => toast.classList.add('hidden'), 300);
             }, 3500);
         }
 
-        // 載入指定索引的題目
+        // 載入指定索引的題目 (同時更新寫作與口說內容)
         function loadTestContent(index) {
             const test = testBank[index];
             document.getElementById('translation-prompt').textContent = test.translationPrompt;
@@ -577,28 +1224,47 @@
             document.getElementById('test-counter').textContent = `${index + 1}/${testBank.length}`;
             document.getElementById('intro-test-badge').textContent = `第 ${index + 1} 回 / 共 ${testBank.length} 回`;
             
-            // 清空作答區
+            // 清空寫作作答區
             document.getElementById('translation-input').value = '';
             document.getElementById('essay-input').value = '';
             updateWordCounts();
+
+            // 載入口說題目
+            if (test.speaking) {
+                document.getElementById('sp-part1-text').textContent = test.speaking.readAloud;
+                document.getElementById('sp-q1-text').textContent = test.speaking.q1;
+                document.getElementById('sp-q2-text').textContent = test.speaking.q2;
+                document.getElementById('sp-picture-svg').innerHTML = getPictureSVG(test.speaking.picScene);
+                document.getElementById('sp-pic-prompt').textContent = test.speaking.picPrompt;
+                document.getElementById('sp-pic-questions').innerHTML = test.speaking.picQuestions
+                    .map(q => `<li>${escapeHtml(q)}</li>`).join('');
+            }
+            resetAllRecordings();
         }
 
         // 切換新題目
         function loadNewTest() {
+            stopAnyActiveRecording();
             currentTestIndex = (currentTestIndex + 1) % testBank.length;
             loadTestContent(currentTestIndex);
             
             // 重置介面狀態
             document.getElementById('result-area').classList.add('hidden');
+            document.getElementById('speaking-result-area').classList.add('hidden');
             document.getElementById('loading-area').classList.add('hidden');
             
             if (isTestStarted) {
-                document.getElementById('test-area').classList.remove('hidden');
+                if (currentMode === 'writing') {
+                    document.getElementById('test-area').classList.remove('hidden');
+                } else {
+                    document.getElementById('speaking-area').classList.remove('hidden');
+                }
                 resetTimer();
                 startTimer();
             } else {
                 document.getElementById('intro-card').classList.remove('hidden');
                 document.getElementById('test-area').classList.add('hidden');
+                document.getElementById('speaking-area').classList.add('hidden');
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
             showToast(`已切換至第 ${currentTestIndex + 1} 組模擬試題（共 ${testBank.length} 組）！`);
@@ -608,7 +1274,11 @@
         function startTest() {
             isTestStarted = true;
             document.getElementById('intro-card').classList.add('hidden');
-            document.getElementById('test-area').classList.remove('hidden');
+            if (currentMode === 'writing') {
+                document.getElementById('test-area').classList.remove('hidden');
+            } else {
+                document.getElementById('speaking-area').classList.remove('hidden');
+            }
             document.getElementById('timer-container').classList.remove('hidden');
             resetTimer();
             startTimer();
@@ -621,7 +1291,11 @@
                 if (timeLeft <= 0) {
                     clearInterval(timerInterval);
                     showToast('測驗時間已到！系統將自動為您交卷。');
-                    submitTest(true);
+                    if (currentMode === 'writing') {
+                        submitTest(true);
+                    } else {
+                        submitSpeakingTest(true);
+                    }
                     return;
                 }
                 timeLeft--;
@@ -631,7 +1305,7 @@
 
         function resetTimer() {
             clearInterval(timerInterval);
-            timeLeft = 40 * 60;
+            timeLeft = currentMode === 'writing' ? (40 * 60) : (15 * 60);
             updateTimerDisplay();
         }
 
@@ -698,7 +1372,304 @@
             showToast('已填入範例作答內容，您現在可以點擊「交卷並自動對答案」！');
         }
 
-        // 交卷並呼叫 Gemini API 進行自動閱卷
+        // ==================== 口說錄音與語音播放功能 ====================
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('您的瀏覽器不支援語音朗讀功能。');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function resetAllRecordings() {
+            stopAnyActiveRecording();
+            recordedBlobs = { p1: null, q1: null, q2: null, p3: null };
+            ['p1', 'q1', 'q2', 'p3'].forEach(key => {
+                const btn = document.getElementById(`rec-btn-${key}`);
+                const status = document.getElementById(`rec-status-${key}`);
+                const audio = document.getElementById(`audio-playback-${key}`);
+                if (btn) {
+                    btn.className = key === 'p1' || key === 'p3'
+                        ? 'bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center space-x-2'
+                        : 'bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center space-x-1.5';
+                    btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-white"></span><span>${key === 'p1' || key === 'p3' ? '開始錄音' : '錄製回答'}</span>`;
+                }
+                if (status) {
+                    status.textContent = '尚未錄音';
+                    status.className = 'text-xs font-medium text-slate-500';
+                }
+                if (audio) {
+                    audio.classList.add('hidden');
+                    audio.src = '';
+                }
+            });
+        }
+
+        function stopAnyActiveRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+        }
+
+        async function toggleRecording(key) {
+            // 如果正在錄製同一題，則停止錄音
+            if (mediaRecorder && mediaRecorder.state === 'recording' && activeRecKey === key) {
+                mediaRecorder.stop();
+                return;
+            }
+
+            // 如果正在錄製其他題，先停止
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                await new Promise(r => setTimeout(r, 200));
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioChunks = [];
+                activeRecKey = key;
+
+                const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+                mediaRecorder = new MediaRecorder(stream, { mimeType });
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) audioChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(audioChunks, { type: mimeType });
+                    recordedBlobs[key] = blob;
+                    const audioUrl = URL.createObjectURL(blob);
+
+                    const audioEl = document.getElementById(`audio-playback-${key}`);
+                    audioEl.src = audioUrl;
+                    audioEl.classList.remove('hidden');
+
+                    const btn = document.getElementById(`rec-btn-${key}`);
+                    const status = document.getElementById(`rec-status-${key}`);
+                    btn.classList.remove('recording-pulse', 'bg-slate-800', 'hover:bg-slate-900');
+                    btn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+                    btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-white"></span><span>重新錄音</span>`;
+
+                    status.textContent = '✅ 錄音完成 (可點擊右側播放試聽)';
+                    status.className = 'text-xs font-semibold text-emerald-700';
+
+                    stream.getTracks().forEach(track => track.stop());
+                    activeRecKey = null;
+                };
+
+                mediaRecorder.start();
+
+                // 更新錄音中 UI
+                const btn = document.getElementById(`rec-btn-${key}`);
+                const status = document.getElementById(`rec-status-${key}`);
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+                btn.classList.add('recording-pulse', 'bg-slate-800', 'hover:bg-slate-900');
+                btn.innerHTML = `<span class="w-2 h-2 rounded-sm bg-rose-500"></span><span>停止錄音</span>`;
+                status.textContent = '🎙️ 正在錄音中，請對著麥克風說話...';
+                status.className = 'text-xs font-bold text-rose-600';
+            } catch (err) {
+                console.error('麥克風存取失敗:', err);
+                showToast('無法存取麥克風！請確認瀏覽器已允許麥克風權限。');
+            }
+        }
+
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const base64String = reader.result.split(',')[1];
+                    resolve(base64String);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        // ==================== 交卷並批改口說測驗 ====================
+        async function submitSpeakingTest(isAutoSubmit = false) {
+            stopAnyActiveRecording();
+            const hasAnyRecording = recordedBlobs.p1 || recordedBlobs.q1 || recordedBlobs.q2 || recordedBlobs.p3;
+            if (!isAutoSubmit && !hasAnyRecording) {
+                showToast('請至少錄製一題口說回答後再交卷！');
+                return;
+            }
+
+            const userApiKey = getSavedApiKey();
+            if (!userApiKey) {
+                showToast('請先輸入您的 Gemini API Key 才能啟用 AI 口說批改！');
+                openApiModal();
+                return;
+            }
+
+            clearInterval(timerInterval);
+            document.getElementById('speaking-area').classList.add('hidden');
+            document.getElementById('loading-title').textContent = 'AI 口說考官正在聆聽並評分您的錄音...';
+            document.getElementById('loading-desc').textContent = '正在分析您的英語發音清晰度、語調自然度、流利度與文法結構，請稍候約 8-15 秒。';
+            document.getElementById('loading-area').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const currentTest = testBank[currentTestIndex];
+
+            try {
+                const spResult = await gradeSpeakingWithGemini(currentTest, recordedBlobs, userApiKey);
+                renderSpeakingResults(currentTest, spResult);
+            } catch (error) {
+                console.error('口說批改發生錯誤:', error);
+                const fallbackSp = generateFallbackSpeakingGrading(currentTest, recordedBlobs);
+                renderSpeakingResults(currentTest, fallbackSp);
+                showToast('AI 語音連線異常，已為您顯示標準參考回答與評分提示。');
+            }
+        }
+
+        async function gradeSpeakingWithGemini(testData, blobs, apiKey) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const sp = testData.speaking;
+
+            const parts = [
+                {
+                    text: `你是一位專業的「全民英檢 (GEPT) 中級口說測驗」考官。請聆聽考生上傳的英語錄音檔（可能包含 Part 1 朗讀短文、Part 2 回答兩題問題、Part 3 看圖敘述），並使用繁體中文提供專業、具體的評分與改進建議。
+
+【測驗題目資訊】
+- Part 1 朗讀短文原文：${sp.readAloud}
+- Part 2 問題 1：${sp.q1}
+- Part 2 問題 2：${sp.q2}
+- Part 3 看圖敘述情境提示：${sp.picPrompt} (參考描述內容：${sp.samplePic})
+
+若某一部分考生未錄音，請在該部分評語中註明「未錄製音檔」。請依照全民英檢中級口說評分標準（滿分 5 級分，3 級分以上為通過）給分。`
+                }
+            ];
+
+            const labels = [
+                { key: 'p1', label: '以下是考生【Part 1 朗讀短文】的錄音：' },
+                { key: 'q1', label: '以下是考生【Part 2 問題 1】的回答錄音：' },
+                { key: 'q2', label: '以下是考生【Part 2 問題 2】的回答錄音：' },
+                { key: 'p3', label: '以下是考生【Part 3 看圖敘述】的回答錄音：' }
+            ];
+
+            for (const item of labels) {
+                if (blobs[item.key]) {
+                    const b64 = await blobToBase64(blobs[item.key]);
+                    parts.push({ text: item.label });
+                    parts.push({
+                        inlineData: {
+                            mimeType: blobs[item.key].type || 'audio/webm',
+                            data: b64
+                        }
+                    });
+                }
+            }
+
+            const payload = {
+                contents: [{ parts }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            bandScore: { type: "NUMBER", description: "口說總級分 (1 到 5 之間，可含 0.5)" },
+                            passed: { type: "BOOLEAN", description: "是否達到中級通過標準 (3級分以上為 true)" },
+                            overallComment: { type: "STRING", description: "整體口說表現總評 (繁體中文)" },
+                            pronunciationScore: { type: "NUMBER", description: "發音與語調分數 (1-5)" },
+                            pronunciationNote: { type: "STRING", description: "針對發音、重音與語調的具體建議 (繁體中文)" },
+                            fluencyScore: { type: "NUMBER", description: "流利度與連貫性分數 (1-5)" },
+                            fluencyNote: { type: "STRING", description: "針對語速、停頓與流利度的具體建議 (繁體中文)" },
+                            grammarScore: { type: "NUMBER", description: "文法與字彙分數 (1-5)" },
+                            grammarNote: { type: "STRING", description: "針對用字與句型文法的具體建議 (繁體中文)" },
+                            part1Feedback: { type: "STRING", description: "Part 1 朗讀短文的逐字發音與斷句講評 (繁體中文)" },
+                            part2Feedback: { type: "STRING", description: "Part 2 兩題問答的內容完整度與文法修正建議 (繁體中文)" },
+                            part3Feedback: { type: "STRING", description: "Part 3 看圖敘述的細節描述與邏輯組織講評 (繁體中文)" }
+                        },
+                        required: [
+                            "bandScore", "passed", "overallComment",
+                            "pronunciationScore", "pronunciationNote",
+                            "fluencyScore", "fluencyNote",
+                            "grammarScore", "grammarNote",
+                            "part1Feedback", "part2Feedback", "part3Feedback"
+                        ]
+                    }
+                }
+            };
+
+            let retries = 3;
+            let delay = 1000;
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const data = await response.json();
+                    const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!jsonText) throw new Error("Empty response from AI");
+                    return JSON.parse(jsonText);
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        function generateFallbackSpeakingGrading(testData, blobs) {
+            const count = Object.values(blobs).filter(Boolean).length;
+            const band = count >= 3 ? 3.5 : (count >= 1 ? 3 : 2);
+            return {
+                bandScore: band,
+                passed: band >= 3,
+                overallComment: `您已完成 ${count} 個部分的口說錄音練習！請參考下方高分範例回答並點擊「朗讀參考回答」進行跟讀訓練。`,
+                pronunciationScore: 3.5,
+                pronunciationNote: "建議多留意多音節單字的重音位置，以及句尾的升降語調。",
+                fluencyScore: 3.5,
+                fluencyNote: "回答問題時可善用 Well, First of all, In my opinion 等轉折詞爭取思考時間。",
+                grammarScore: 3.5,
+                grammarNote: "描述圖片時請保持時態一致（通常使用現在進行式 is/are V-ing 描述動作）。",
+                part1Feedback: "請對照題目區的「聆聽示範發音」，練習斷句與連音技巧。",
+                part2Feedback: "回答問題時建議採用「直接回答 + 舉出一個理由或例子」的結構，讓內容更充實。",
+                part3Feedback: "看圖敘述可依序說明：1. 地點與天氣背景 -> 2. 主要人物的動作與表情 -> 3. 整體氛圍總結。"
+            };
+        }
+
+        function renderSpeakingResults(testData, res) {
+            document.getElementById('loading-area').classList.add('hidden');
+            document.getElementById('speaking-result-area').classList.remove('hidden');
+
+            document.getElementById('sp-total-band-score').textContent = res.bandScore;
+            document.getElementById('sp-overall-comment').textContent = res.overallComment;
+
+            const badge = document.getElementById('sp-pass-badge');
+            if (res.passed) {
+                badge.textContent = '🎉 達到中級通過標準';
+                badge.className = 'mt-2 inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-400 text-emerald-950';
+            } else {
+                badge.textContent = '💪 繼續加油 (需達 3 級分)';
+                badge.className = 'mt-2 inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-300 text-amber-950';
+            }
+
+            document.getElementById('sp-pronunciation-score').textContent = `${res.pronunciationScore} / 5`;
+            document.getElementById('sp-pronunciation-note').textContent = res.pronunciationNote;
+            document.getElementById('sp-fluency-score').textContent = `${res.fluencyScore} / 5`;
+            document.getElementById('sp-fluency-note').textContent = res.fluencyNote;
+            document.getElementById('sp-grammar-score').textContent = `${res.grammarScore} / 5`;
+            document.getElementById('sp-grammar-note').textContent = res.grammarNote;
+
+            document.getElementById('res-sp-p1-feedback').innerHTML = formatFeedbackText(res.part1Feedback);
+            document.getElementById('res-sp-p2-feedback').innerHTML = formatFeedbackText(res.part2Feedback);
+            document.getElementById('res-sp-p2-sample').innerHTML = `
+                <p><strong>Q1 參考回答：</strong>${escapeHtml(testData.speaking.sampleQ1)}</p>
+                <p><strong>Q2 參考回答：</strong>${escapeHtml(testData.speaking.sampleQ2)}</p>
+            `;
+            document.getElementById('res-sp-p3-feedback').innerHTML = formatFeedbackText(res.part3Feedback);
+            document.getElementById('res-sp-p3-sample').textContent = testData.speaking.samplePic;
+        }
+
+        // ==================== 交卷並呼叫 Gemini API 進行寫作自動閱卷 ====================
         async function submitTest(isAutoSubmit = false) {
             const userTrans = document.getElementById('translation-input').value.trim();
             const userEssay = document.getElementById('essay-input').value.trim();
@@ -717,6 +1688,8 @@
 
             clearInterval(timerInterval);
             document.getElementById('test-area').classList.add('hidden');
+            document.getElementById('loading-title').textContent = 'AI 閱卷老師正在批改您的試卷...';
+            document.getElementById('loading-desc').textContent = '正在分析您的文法結構、單字拼寫、語意流暢度與段落組織，並為您準備參考範文，請稍候約 5-10 秒。';
             document.getElementById('loading-area').classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
