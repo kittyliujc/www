@@ -154,7 +154,7 @@
                         <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center mr-2">2</span>
                         第二部分：回答問題
                     </h3>
-                    <p>聆聽 2 道生活與觀點提問並以英文回答，每題作答時間約 15-30 秒，需清楚表達意見與理由。</p>
+                    <p>聆聽 5 道生活與觀點提問並以英文回答，每題作答時間約 15-30 秒，需清楚表達意見與理由。</p>
                 </div>
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
                     <h3 class="font-bold text-slate-800 mb-1 flex items-center">
@@ -306,60 +306,10 @@
                         <span class="bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">Part 2</span>
                         <h3 class="font-bold text-lg text-slate-800">回答問題 (Answering Questions)</h3>
                     </div>
-                    <span class="text-xs font-medium text-slate-500">共 2 題，請以英文完整回答</span>
+                    <span class="text-xs font-medium text-slate-500">共 5 題，請以英文完整回答</span>
                 </div>
-                <div class="p-6 space-y-6">
-                    <!-- 問題 1 -->
-                    <div class="border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <span class="text-xs font-bold text-indigo-600 uppercase">Question 1</span>
-                                <p id="sp-q1-text" class="text-base font-semibold text-slate-800 mt-1"></p>
-                            </div>
-                            <button type="button" onclick="speakText(testBank[currentTestIndex].speaking.q1)" class="shrink-0 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg flex items-center space-x-1 transition">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                                <span>播放題目</span>
-                            </button>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-xl p-3">
-                            <div class="flex items-center space-x-3">
-                                <button id="rec-btn-q1" type="button" onclick="toggleRecording('q1')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center space-x-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-white"></span>
-                                    <span>錄製回答</span>
-                                </button>
-                                <span id="rec-status-q1" class="text-xs font-medium text-slate-500">尚未錄音</span>
-                            </div>
-                            <audio id="audio-playback-q1" controls class="hidden h-8 max-w-full"></audio>
-                        </div>
-                    </div>
-
-                    <!-- 問題 2 -->
-                    <div class="border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <span class="text-xs font-bold text-indigo-600 uppercase">Question 2</span>
-                                <p id="sp-q2-text" class="text-base font-semibold text-slate-800 mt-1"></p>
-                            </div>
-                            <button type="button" onclick="speakText(testBank[currentTestIndex].speaking.q2)" class="shrink-0 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg flex items-center space-x-1 transition">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                                <span>播放題目</span>
-                            </button>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-xl p-3">
-                            <div class="flex items-center space-x-3">
-                                <button id="rec-btn-q2" type="button" onclick="toggleRecording('q2')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center space-x-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-white"></span>
-                                    <span>錄製回答</span>
-                                </button>
-                                <span id="rec-status-q2" class="text-xs font-medium text-slate-500">尚未錄音</span>
-                            </div>
-                            <audio id="audio-playback-q2" controls class="hidden h-8 max-w-full"></audio>
-                        </div>
-                    </div>
+                <div id="sp-part2-container" class="p-6 space-y-5">
+                    <!-- 5 題問答卡片由 JS 動態生成 -->
                 </div>
             </section>
 
@@ -591,15 +541,15 @@
                     <div class="border-b border-slate-100 pb-5 space-y-3">
                         <h4 class="font-bold text-slate-800 flex items-center">
                             <span class="bg-rose-600 text-white text-xs font-bold px-2 py-0.5 rounded mr-2">Part 2</span>
-                            回答問題講評與參考範例
+                            回答問題講評與參考範例 (共 5 題)
                         </h4>
                         <div id="res-sp-p2-feedback" class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl"></div>
                         <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-4 space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-emerald-800 uppercase">高分參考回答 (Sample Answers)</span>
-                                <button type="button" onclick="speakText(document.getElementById('res-sp-p2-sample').innerText)" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline">朗讀參考回答</button>
+                                <button type="button" onclick="speakText(document.getElementById('res-sp-p2-sample').innerText)" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline">朗讀全部參考回答</button>
                             </div>
-                            <div id="res-sp-p2-sample" class="text-sm text-slate-800 leading-relaxed space-y-2"></div>
+                            <div id="res-sp-p2-sample" class="text-sm text-slate-800 leading-relaxed space-y-2.5"></div>
                         </div>
                     </div>
 
@@ -704,10 +654,20 @@
                 sampleUserEssay: "Everyone likes weekends because we can take a rest. Some people like to stay at home, but I prefer doing outdoor activities on weekends.\n\nFirst, going outside is good for my health. I sit in the classroom all week, so I need to exercise. On Saturday mornings, I usually go jogging in the park or ride a bicycle with my friends. Breathing fresh air makes me feel energetic. Second, outdoor activities help me make more friends. When I play basketball at the court, I can meet many people who have the same hobby as me.\n\nIn short, I think spending time outdoors is the best way to enjoy the weekend. It keeps me healthy and happy.",
                 speaking: {
                     readAloud: "Online shopping has changed the way people buy things today. Instead of driving to crowded shopping malls, customers can browse thousands of products from the comfort of their homes. With just a few clicks, items can be delivered right to their doorstep within days. However, shoppers should always check customer reviews carefully to avoid buying low-quality goods.",
-                    q1: "How often do you shop online, and what do you usually buy?",
-                    q2: "What is one disadvantage of buying clothes on the internet?",
-                    sampleQ1: "I shop online about twice a month. I usually buy books, daily necessities, and sometimes electronic accessories because they are often cheaper online.",
-                    sampleQ2: "The main disadvantage is that you cannot try the clothes on before buying them, so the size or material might not fit you well when they arrive.",
+                    questions: [
+                        "How often do you shop online, and what do you usually buy?",
+                        "What is one disadvantage of buying clothes on the internet?",
+                        "Do you prefer paying by credit card or cash on delivery when shopping online? Why?",
+                        "How do customer reviews affect your decision to buy a product?",
+                        "Do you think traditional brick-and-mortar stores will disappear in the future? Why or why not?"
+                    ],
+                    sampleAnswers: [
+                        "I shop online about twice a month. I usually buy books, daily necessities, and sometimes electronic accessories because they are often cheaper online.",
+                        "The main disadvantage is that you cannot try the clothes on before buying them, so the size or material might not fit you well when they arrive.",
+                        "I prefer cash on delivery because it feels safer, and I don't have to worry about my credit card information being stolen.",
+                        "Customer reviews are very helpful. If a product has many positive reviews with real photos, I feel much more confident buying it.",
+                        "I don't think they will disappear completely because many people still enjoy the experience of seeing products in person and hanging out at shopping malls."
+                    ],
                     picScene: "park_picnic",
                     picPrompt: "請觀察左側圖片，描述圖片中人物正在做什麼、天氣如何，以及他們看起來有什麼感受。",
                     picQuestions: ["Where are these people and what is the weather like?", "What activities are they doing in the park?", "How do they feel about spending time together?"],
@@ -724,10 +684,20 @@
                 sampleUserEssay: "Nowadays, almost every student has a smartphone. It brings both good things and bad things to our life.\n\nThe biggest advantage is that smartphones help us learn easily. When we don't know a word, we can use an online dictionary right away. We can also watch English videos to practice listening. On the other hand, the main disadvantage is that students easily get addicted to games and social media. Sometimes, they stay up late playing on their phones and feel tired in class the next day.\n\nIn my opinion, students should control the time they use smartphones. For example, they should put their phones away when doing homework.",
                 speaking: {
                     readAloud: "Regular exercise is one of the best gifts you can give to your body. Many people think they need to spend hours at the gym to stay fit, but that is not true. Simple activities like brisk walking, cycling, or swimming for thirty minutes a day can strengthen your heart, boost your energy, and help you sleep much better at night.",
-                    q1: "What kind of exercise do you like to do in your free time?",
-                    q2: "Why do some people find it hard to exercise regularly?",
-                    sampleQ1: "I enjoy jogging and playing badminton with my friends after school. It helps me sweat out my stress and keeps me energetic.",
-                    sampleQ2: "Many people are too busy with schoolwork or office jobs, and when they finally get home, they feel too tired to work out.",
+                    questions: [
+                        "What kind of exercise do you like to do in your free time?",
+                        "Why do some people find it hard to exercise regularly?",
+                        "Do you prefer exercising alone or working out with friends? Why?",
+                        "What are the benefits of joining a school sports team or fitness club?",
+                        "How can schools encourage students to be more physically active?"
+                    ],
+                    sampleAnswers: [
+                        "I enjoy jogging and playing badminton with my friends after school. It helps me sweat out my stress and keeps me energetic.",
+                        "Many people are too busy with schoolwork or office jobs, and when they finally get home, they feel too tired to work out.",
+                        "I prefer working out with friends because we can motivate each other and have fun chatting during breaks.",
+                        "Joining a sports team helps students build teamwork skills, make new friends, and stay disciplined with regular training.",
+                        "Schools can organize fun sports competitions and provide better sports facilities for students to use after class."
+                    ],
                     picScene: "library_study",
                     picPrompt: "請描述圖片中的場景、學生們正在做什麼，以及一位男孩遇到什麼問題。",
                     picQuestions: ["Where does this scene take place?", "What are the students at the table doing?", "What seems to be the problem with the boy on the right?"],
@@ -744,10 +714,20 @@
                 sampleUserEssay: "In our life, we always meet some difficulties. For me, the hardest thing was preparing for an English speech contest last year.\n\nAt first, I was very nervous because I was afraid of speaking in front of many people. I often forgot my lines when I practiced. To solve this problem, I asked my English teacher for help. She taught me how to use body language and speak slowly. I also practiced in front of a mirror every night for three weeks. Finally, I finished the speech smoothly and won third place.\n\nThrough this experience, I learned that practice makes perfect. If we don't give up, we can overcome any difficulty.",
                 speaking: {
                     readAloud: "Plastic pollution has become a serious threat to our oceans and wildlife. Every year, millions of tons of plastic waste end up in the sea, harming fish and sea birds. To protect our planet, everyone should take action by bringing reusable shopping bags, carrying a personal water bottle, and recycling properly in daily life.",
-                    q1: "What do you usually do in your daily life to protect the environment?",
-                    q2: "Do you think charging extra money for plastic bags is a good idea? Why?",
-                    sampleQ1: "I always carry my own reusable water bottle and eco-bag when I go out, and I carefully sort paper, cans, and plastic at home.",
-                    sampleQ2: "Yes, I think it is very effective because people will remember to bring their own bags if they have to pay for plastic ones.",
+                    questions: [
+                        "What do you usually do in your daily life to protect the environment?",
+                        "Do you think charging extra money for plastic bags is a good idea? Why?",
+                        "Have you ever participated in a beach cleanup or recycling activity?",
+                        "What is the most serious environmental problem in your city?",
+                        "How can we encourage young children to care more about nature?"
+                    ],
+                    sampleAnswers: [
+                        "I always carry my own reusable water bottle and eco-bag when I go out, and I carefully sort paper, cans, and plastic at home.",
+                        "Yes, I think it is very effective because people will remember to bring their own bags if they have to pay for plastic ones.",
+                        "Yes, I joined a park cleanup with my classmates last semester, and it made me realize how much litter people leave behind.",
+                        "I think air pollution from scooters and cars during rush hour is the most serious problem in my city.",
+                        "Parents and teachers can take children on nature walks and teach them how to plant trees or care for animals."
+                    ],
                     picScene: "beach_cleanup",
                     picPrompt: "請描述圖片中的志工們正在海邊做什麼，以及這項活動的意義。",
                     picQuestions: ["Where are these volunteers and what are they holding?", "What is on the sand in front of them?", "Why is this activity meaningful?"],
@@ -764,10 +744,20 @@
                 sampleUserEssay: "Many students like to have part-time jobs after school. I strongly agree that students should work part-time during their school years.\n\nFirst of all, working helps students earn their own money. When they make money by themselves, they will understand how hard their parents work and learn how to save money. Secondly, a part-time job gives students useful social experience. For example, working at a convenience store or a restaurant teaches them how to talk to different customers politely and solve problems quickly.\n\nOverall, I believe having a part-time job is very helpful for students, as long as they still spend enough time on their schoolwork.",
                 speaking: {
                     readAloud: "Working part-time during college can be a valuable learning experience for young adults. Besides earning extra pocket money, students learn how to communicate with customers, manage their schedules, and solve unexpected problems. However, it is important not to work too many hours, or their school grades might suffer.",
-                    q1: "What kind of part-time job would you like to try, and why?",
-                    q2: "What is the most important skill a person needs when working in a coffee shop?",
-                    sampleQ1: "I would love to work at a bookstore because I enjoy reading and recommending good books to customers in a quiet environment.",
-                    sampleQ2: "I think patience and good communication skills are the most important, because baristas need to take orders accurately and stay friendly even during busy hours.",
+                    questions: [
+                        "What kind of part-time job would you like to try, and why?",
+                        "What is the most important skill a person needs when working in a coffee shop?",
+                        "How do you think students can balance a part-time job and their schoolwork?",
+                        "Should high school students focus only on studying, or is working part-time okay?",
+                        "What would you do with the money if you earned your own paycheck?"
+                    ],
+                    sampleAnswers: [
+                        "I would love to work at a bookstore because I enjoy reading and recommending good books to customers in a quiet environment.",
+                        "I think patience and good communication skills are the most important, because baristas need to take orders accurately and stay friendly even during busy hours.",
+                        "They should limit their working hours to weekends and make a clear weekly study schedule so they don't fall behind in class.",
+                        "I think high school students should mainly focus on studying, though working a few hours during summer vacation is a great experience.",
+                        "I would save half of it in the bank for future travel and use the rest to buy books or treat my family to a nice meal."
+                    ],
                     picScene: "cafe_work",
                     picPrompt: "請描述圖片中咖啡廳的場景、店員正在做什麼，以及顧客的表情。",
                     picQuestions: ["Who are the people in the picture?", "What is the staff member behind the counter doing?", "What is the customer doing?"],
@@ -784,10 +774,20 @@
                 sampleUserEssay: "Nowadays, food delivery apps are very popular, so many people seldom cook at home. However, I still prefer cooking at home rather than ordering takeout.\n\nEating out or ordering delivery is fast and convenient, especially when we are busy. However, restaurant food often has too much oil, salt, and sugar, which is bad for our health. In contrast, cooking at home allows me to choose healthy ingredients and save a lot of money. Moreover, cooking with my family on weekends is a fun activity that brings us closer together.\n\nTherefore, I think cooking at home is a much better choice for a healthy lifestyle.",
                 speaking: {
                     readAloud: "Having a balanced diet is essential for maintaining good health and high energy levels. Nutritionists recommend filling half of your plate with colorful vegetables and fruits at every meal. At the same time, we should limit sugary drinks and deep-fried snacks, which can lead to weight gain and other health problems over time.",
-                    q1: "What do you usually eat for breakfast on school days or workdays?",
-                    q2: "Do you prefer eating at home or eating out at restaurants? Why?",
-                    sampleQ1: "I usually have a whole-wheat sandwich with eggs and a glass of unsweetened soy milk for breakfast because it is quick and nutritious.",
-                    sampleQ2: "I prefer eating at home because home-cooked meals are cleaner, healthier, and use much less oil and salt than restaurant food.",
+                    questions: [
+                        "What do you usually eat for breakfast on school days or workdays?",
+                        "Do you prefer eating at home or eating out at restaurants? Why?",
+                        "How often do you drink sugary beverages like bubble tea or soda?",
+                        "Can you cook any dishes by yourself? If so, what is your specialty?",
+                        "Why do you think fast food is so popular among teenagers?"
+                    ],
+                    sampleAnswers: [
+                        "I usually have a whole-wheat sandwich with eggs and a glass of unsweetened soy milk for breakfast because it is quick and nutritious.",
+                        "I prefer eating at home because home-cooked meals are cleaner, healthier, and use much less oil and salt than restaurant food.",
+                        "I try to limit myself to only one cup of bubble tea a week and drink plain water most of the time.",
+                        "Yes, I can cook simple dishes like fried rice with eggs and stir-fried vegetables, which my family really enjoys.",
+                        "Fast food is popular because it is tasty, affordable, and a convenient place for teenagers to hang out with friends."
+                    ],
                     picScene: "family_cooking",
                     picPrompt: "請描述圖片中一家人在廚房做什麼，以及桌上有什麼食物。",
                     picQuestions: ["Where are these people and what are they wearing?", "What is each person doing in the kitchen?", "What kind of food can you see on the counter?"],
@@ -804,10 +804,20 @@
                 sampleUserEssay: "Today, many people spend hours watching short videos instead of reading books. However, I think keeping a reading habit is still very important because it helps us think deeply and learn new vocabulary.\n\nMy favorite type of book is mystery novels, especially the Sherlock Holmes series. I love reading how Holmes observes small details and uses logic to solve difficult crimes. Whenever I read these stories, I feel like I am solving the puzzle with him, which is very exciting and relaxing after a long day at school.\n\nTo sum up, reading is a wonderful habit that brings both knowledge and enjoyment to our lives.",
                 speaking: {
                     readAloud: "Reading books is like taking a journey without leaving your chair. Through stories and articles, we can explore distant lands, understand different cultures, and learn from the wisdom of great thinkers. Even reading for just twenty minutes before bedtime can calm your mind and help you build a richer vocabulary.",
-                    q1: "What kind of books or magazines do you enjoy reading the most?",
-                    q2: "Do you prefer reading printed books or e-books on a tablet? Why?",
-                    sampleQ1: "I enjoy reading science fiction and mystery novels the most because the exciting plots always keep me curious until the very last page.",
-                    sampleQ2: "I prefer printed books because I like the smell of paper and turning the pages, and it doesn't hurt my eyes like staring at a screen.",
+                    questions: [
+                        "What kind of books or magazines do you enjoy reading the most?",
+                        "Do you prefer reading printed books or e-books on a tablet? Why?",
+                        "Where is your favorite place to read, and why do you like it there?",
+                        "Have you ever read a book that was later made into a movie? Which was better?",
+                        "Why do you think fewer young people read books for pleasure nowadays?"
+                    ],
+                    sampleAnswers: [
+                        "I enjoy reading science fiction and mystery novels the most because the exciting plots always keep me curious until the very last page.",
+                        "I prefer printed books because I like the smell of paper and turning the pages, and it doesn't hurt my eyes like staring at a screen.",
+                        "My favorite place to read is by the window in my bedroom on a rainy afternoon because it is quiet and cozy.",
+                        "Yes, I read the Harry Potter books before watching the movies. I think the books are better because they include more fascinating details.",
+                        "Many young people spend their free time watching short videos or playing mobile games, which require less focus than reading a long book."
+                    ],
                     picScene: "bookstore_reading",
                     picPrompt: "請描述圖片中書店的環境以及顧客們正在做什麼。",
                     picQuestions: ["What kind of store is shown in the picture?", "What are the people in the store doing?", "How would you describe the atmosphere of this place?"],
@@ -824,10 +834,20 @@
                 sampleUserEssay: "Traffic jams are a big problem in many big cities. The main reason is that too many people drive their own cars or ride scooters to work every day.\n\nTo improve this situation, I have two suggestions. First, the government should make public transportation more convenient and cheaper. If buses and trains arrive on time and cover more areas, more people will choose to take them. Second, we should encourage people to ride bicycles for short distances by building safer bike lanes. This is not only good for traffic, but also good for the environment.\n\nI believe that if everyone uses private cars less, the traffic in our city will become much smoother.",
                 speaking: {
                     readAloud: "Public transportation plays a vital role in modern cities. When more commuters choose to ride buses, subways, or trains instead of driving private cars, traffic jams decrease significantly and the air becomes much cleaner. In addition, taking the train allows passengers to read, listen to music, or relax during their daily commute.",
-                    q1: "How do you usually go to school or work, and how long does it take?",
-                    q2: "What can the government do to encourage more people to take public transportation?",
-                    sampleQ1: "I usually take the MRT and then walk for five minutes to get to school. The whole trip takes about thirty minutes.",
-                    sampleQ2: "The government can offer lower ticket prices, increase bus frequency during rush hours, and build more convenient transfer stations.",
+                    questions: [
+                        "How do you usually go to school or work, and how long does it take?",
+                        "What can the government do to encourage more people to take public transportation?",
+                        "What do you usually do to pass the time while riding on a bus or train?",
+                        "Have you ever experienced a delay or gotten lost while taking public transit?",
+                        "Do you think riding a bicycle is a good way to travel in your city? Why?"
+                    ],
+                    sampleAnswers: [
+                        "I usually take the MRT and then walk for five minutes to get to school. The whole trip takes about thirty minutes.",
+                        "The government can offer lower ticket prices, increase bus frequency during rush hours, and build more convenient transfer stations.",
+                        "I usually listen to English podcasts or review my vocabulary flashcards on my phone during the ride.",
+                        "Yes, once I fell asleep on the train and missed my stop, so I had to take the train back in the opposite direction.",
+                        "Yes, for short distances, riding a shared bike is very convenient and healthy, especially where there are dedicated bike lanes."
+                    ],
                     picScene: "mrt_station",
                     picPrompt: "請描述圖片中捷運站月台的景象以及乘客們的行為。",
                     picQuestions: ["Where are these people waiting?", "How are the passengers lining up on the platform?", "What is arriving at the station?"],
@@ -844,10 +864,20 @@
                 sampleUserEssay: "Time management is very important for students. If we don't manage our time well, we might stay up late before exams and get bad grades.\n\nTo balance my studies and free time, I usually write a to-do list every morning. I always finish the most important homework right after I get home from school. While I am studying, I turn off my phone notifications so I can focus better. After finishing my work, I spend one hour playing video games or listening to music to relax.\n\nIn my opinion, making a good plan helps us finish work faster and gives us more time to enjoy our hobbies.",
                 speaking: {
                     readAloud: "Learning how to manage your time wisely is an essential skill for both students and workers. By writing down a daily to-do list and tackling the most important tasks first, you can avoid last-minute panic. Remember to take short breaks between study sessions so your brain can stay sharp and focused.",
-                    q1: "Do you use a planner or a phone app to organize your daily schedule?",
-                    q2: "What do you usually do when you have too many assignments to finish?",
-                    sampleQ1: "Yes, I use a calendar app on my phone to record assignment deadlines and set reminders so I never forget important tasks.",
-                    sampleQ2: "When I have a lot of work, I break it into smaller parts and finish the most urgent assignment first without checking social media.",
+                    questions: [
+                        "Do you use a planner or a phone app to organize your daily schedule?",
+                        "What do you usually do when you have too many assignments to finish?",
+                        "Are you more productive in the morning or late at night? Why?",
+                        "What is the biggest time-waster in your daily routine?",
+                        "How do you reward yourself after finishing a big project or exam?"
+                    ],
+                    sampleAnswers: [
+                        "Yes, I use a calendar app on my phone to record assignment deadlines and set reminders so I never forget important tasks.",
+                        "When I have a lot of work, I break it into smaller parts and finish the most urgent assignment first without checking social media.",
+                        "I am definitely more productive in the morning because my mind feels fresh and clear after a good night's sleep.",
+                        "Scrolling through short videos on social media is my biggest time-waster; sometimes I plan to watch for five minutes and end up spending an hour.",
+                        "After an exam, I usually treat myself to my favorite dessert or watch a movie with my friends to completely relax."
+                    ],
                     picScene: "desk_planning",
                     picPrompt: "請描述圖片中書桌上的物品以及這位學生正在做什麼。",
                     picQuestions: ["What is the student sitting at the desk doing?", "What items can you see on the desk and wall?", "What time is shown on the clock?"],
@@ -864,10 +894,20 @@
                 sampleUserEssay: "People have different ways to travel. Some like joining tour groups, while others prefer traveling on their own. For me, I like independent travel much better.\n\nFirst, traveling by myself gives me more freedom. I can decide where to go, what to eat, and how long to stay at each place. I don't have to wake up early just to follow a strict schedule. Second, independent travel helps me become more independent and learn new things. When I book hotels and find directions by myself, I feel a great sense of achievement.\n\nIn conclusion, I think planning my own trip is more exciting and meaningful than joining a tour group.",
                 speaking: {
                     readAloud: "Traveling to a new place is always an exciting adventure. It gives us the chance to step out of our comfort zone, taste unfamiliar local dishes, and admire famous landmarks in person. Even if we get lost along the way, asking friendly locals for directions often turns into our favorite memory of the trip.",
-                    q1: "Which city or country would you like to visit most in the future, and why?",
-                    q2: "What is the most important thing to prepare before going on a trip?",
-                    sampleQ1: "I would love to visit Kyoto in Japan because I am fascinated by its traditional temples, beautiful cherry blossoms, and delicious matcha desserts.",
-                    sampleQ2: "I think checking the weather forecast and booking accommodations in advance are the most important things to ensure a smooth and safe trip.",
+                    questions: [
+                        "Which city or country would you like to visit most in the future, and why?",
+                        "What is the most important thing to prepare before going on a trip?",
+                        "Do you like taking lots of photos when you travel, or just enjoying the moment?",
+                        "What kind of souvenirs do you usually buy for your family or friends?",
+                        "Would you prefer a relaxing beach vacation or an exciting city tour? Why?"
+                    ],
+                    sampleAnswers: [
+                        "I would love to visit Kyoto in Japan because I am fascinated by its traditional temples, beautiful cherry blossoms, and delicious matcha desserts.",
+                        "I think checking the weather forecast and booking accommodations in advance are the most important things to ensure a smooth and safe trip.",
+                        "I like taking a few photos to keep as memories, but I try not to spend the whole trip looking through my phone screen.",
+                        "I usually buy local snacks or postcards because they are easy to carry and everyone can enjoy sharing them.",
+                        "I prefer an exciting city tour because I love visiting museums, trying different street foods, and exploring local culture."
+                    ],
                     picScene: "tourist_map",
                     picPrompt: "請描述圖片中兩位遊客在街上做什麼，以及誰正在幫助他們。",
                     picQuestions: ["Who are the people standing on the street corner?", "What are the two tourists holding?", "What is the local resident doing to help them?"],
@@ -884,10 +924,20 @@
                 sampleUserEssay: "In school, we often have to work in groups. Last month, my classmates and I worked together to prepare an English drama performance.\n\nAt first, we were worried because we didn't have much time. However, our group leader divided the work fairly. Two members wrote the script, three acted on stage, and I was responsible for making the props and music. Whenever someone had a problem, we discussed it together and helped each other out. Finally, our performance was a big success.\n\nI believe that good communication and helping each other are the most important keys to successful teamwork.",
                 speaking: {
                     readAloud: "Great achievements are rarely accomplished by one person alone. Whether in a sports team, a school club, or a company, teamwork allows people with different talents to combine their strengths. When team members communicate openly and respect each other's ideas, they can solve complex problems much faster and more creatively.",
-                    q1: "Do you prefer working alone or working in a team on school projects?",
-                    q2: "What should a team do when two members disagree on an idea?",
-                    sampleQ1: "I prefer working in a team because brainstorming with teammates always brings fresh ideas, and we can divide the workload fairly.",
-                    sampleQ2: "They should calmly listen to both sides, compare the pros and cons of each idea, and vote or combine the best parts of both.",
+                    questions: [
+                        "Do you prefer working alone or working in a team on school projects?",
+                        "What should a team do when two members disagree on an idea?",
+                        "What qualities make someone a good team leader?",
+                        "Have you ever had a teammate who didn't do their share of the work? How did you handle it?",
+                        "Why is listening just as important as speaking in a group discussion?"
+                    ],
+                    sampleAnswers: [
+                        "I prefer working in a team because brainstorming with teammates always brings fresh ideas, and we can divide the workload fairly.",
+                        "They should calmly listen to both sides, compare the pros and cons of each idea, and vote or combine the best parts of both.",
+                        "A good leader should be fair, organized, and able to encourage every member to share their strengths.",
+                        "Yes, we talked to that teammate politely to understand their difficulty and reassigned smaller, clear tasks with a deadline.",
+                        "Listening carefully shows respect for others and helps us understand different perspectives before making the best decision."
+                    ],
                     picScene: "team_meeting",
                     picPrompt: "請描述圖片中會議室裡的團隊成員正在做什麼，以及白板上的內容。",
                     picQuestions: ["Where are these four colleagues gathered?", "What is the woman standing near the whiteboard doing?", "How are the other team members reacting?"],
@@ -1096,11 +1146,11 @@
         let timeLeft = 40 * 60;
         let isTestStarted = false;
 
-        // 錄音狀態儲存
+        // 錄音狀態儲存 (Part 1, Part 2 Q1~Q5, Part 3)
         let mediaRecorder = null;
         let activeRecKey = null;
         let audioChunks = [];
-        let recordedBlobs = { p1: null, q1: null, q2: null, p3: null };
+        let recordedBlobs = { p1: null, q1: null, q2: null, q3: null, q4: null, q5: null, p3: null };
 
         // 初始化頁面
         window.onload = function() {
@@ -1232,8 +1282,39 @@
             // 載入口說題目
             if (test.speaking) {
                 document.getElementById('sp-part1-text').textContent = test.speaking.readAloud;
-                document.getElementById('sp-q1-text').textContent = test.speaking.q1;
-                document.getElementById('sp-q2-text').textContent = test.speaking.q2;
+                
+                // 動態渲染 Part 2 的 5 題問答
+                const p2Container = document.getElementById('sp-part2-container');
+                p2Container.innerHTML = test.speaking.questions.map((qText, idx) => {
+                    const qNum = idx + 1;
+                    const qKey = `q${qNum}`;
+                    return `
+                    <div class="border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <span class="text-xs font-bold text-indigo-600 uppercase">Question ${qNum}</span>
+                                <p class="text-base font-semibold text-slate-800 mt-1">${escapeHtml(qText)}</p>
+                            </div>
+                            <button type="button" onclick="speakText(testBank[currentTestIndex].speaking.questions[${idx}])" class="shrink-0 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg flex items-center space-x-1 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                                <span>播放題目</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-xl p-3">
+                            <div class="flex items-center space-x-3">
+                                <button id="rec-btn-${qKey}" type="button" onclick="toggleRecording('${qKey}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center space-x-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                                    <span>錄製回答</span>
+                                </button>
+                                <span id="rec-status-${qKey}" class="text-xs font-medium text-slate-500">尚未錄音</span>
+                            </div>
+                            <audio id="audio-playback-${qKey}" controls class="hidden h-8 max-w-full"></audio>
+                        </div>
+                    </div>`;
+                }).join('');
+
                 document.getElementById('sp-picture-svg').innerHTML = getPictureSVG(test.speaking.picScene);
                 document.getElementById('sp-pic-prompt').textContent = test.speaking.picPrompt;
                 document.getElementById('sp-pic-questions').innerHTML = test.speaking.picQuestions
@@ -1387,8 +1468,8 @@
 
         function resetAllRecordings() {
             stopAnyActiveRecording();
-            recordedBlobs = { p1: null, q1: null, q2: null, p3: null };
-            ['p1', 'q1', 'q2', 'p3'].forEach(key => {
+            recordedBlobs = { p1: null, q1: null, q2: null, q3: null, q4: null, q5: null, p3: null };
+            ['p1', 'q1', 'q2', 'q3', 'q4', 'q5', 'p3'].forEach(key => {
                 const btn = document.getElementById(`rec-btn-${key}`);
                 const status = document.getElementById(`rec-status-${key}`);
                 const audio = document.getElementById(`audio-playback-${key}`);
@@ -1493,7 +1574,7 @@
         // ==================== 交卷並批改口說測驗 ====================
         async function submitSpeakingTest(isAutoSubmit = false) {
             stopAnyActiveRecording();
-            const hasAnyRecording = recordedBlobs.p1 || recordedBlobs.q1 || recordedBlobs.q2 || recordedBlobs.p3;
+            const hasAnyRecording = Object.values(recordedBlobs).some(Boolean);
             if (!isAutoSubmit && !hasAnyRecording) {
                 showToast('請至少錄製一題口說回答後再交卷！');
                 return;
@@ -1530,17 +1611,18 @@
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
             const sp = testData.speaking;
 
+            const qListText = sp.questions.map((q, idx) => `- Part 2 問題 ${idx + 1}：${q}`).join('\n');
+
             const parts = [
                 {
-                    text: `你是一位專業的「全民英檢 (GEPT) 中級口說測驗」考官。請聆聽考生上傳的英語錄音檔（可能包含 Part 1 朗讀短文、Part 2 回答兩題問題、Part 3 看圖敘述），並使用繁體中文提供專業、具體的評分與改進建議。
+                    text: `你是一位專業的「全民英檢 (GEPT) 中級口說測驗」考官。請聆聽考生上傳的英語錄音檔（可能包含 Part 1 朗讀短文、Part 2 回答五題問題、Part 3 看圖敘述），並使用繁體中文提供專業、具體的評分與改進建議。
 
 【測驗題目資訊】
 - Part 1 朗讀短文原文：${sp.readAloud}
-- Part 2 問題 1：${sp.q1}
-- Part 2 問題 2：${sp.q2}
+${qListText}
 - Part 3 看圖敘述情境提示：${sp.picPrompt} (參考描述內容：${sp.samplePic})
 
-若某一部分考生未錄音，請在該部分評語中註明「未錄製音檔」。請依照全民英檢中級口說評分標準（滿分 5 級分，3 級分以上為通過）給分。`
+若某一部分或某一題考生未錄音，請在該部分評語中註明「未錄製音檔」。請依照全民英檢中級口說評分標準（滿分 5 級分，3 級分以上為通過）給分。`
                 }
             ];
 
@@ -1548,6 +1630,9 @@
                 { key: 'p1', label: '以下是考生【Part 1 朗讀短文】的錄音：' },
                 { key: 'q1', label: '以下是考生【Part 2 問題 1】的回答錄音：' },
                 { key: 'q2', label: '以下是考生【Part 2 問題 2】的回答錄音：' },
+                { key: 'q3', label: '以下是考生【Part 2 問題 3】的回答錄音：' },
+                { key: 'q4', label: '以下是考生【Part 2 問題 4】的回答錄音：' },
+                { key: 'q5', label: '以下是考生【Part 2 問題 5】的回答錄音：' },
                 { key: 'p3', label: '以下是考生【Part 3 看圖敘述】的回答錄音：' }
             ];
 
@@ -1581,7 +1666,7 @@
                             grammarScore: { type: "NUMBER", description: "文法與字彙分數 (1-5)" },
                             grammarNote: { type: "STRING", description: "針對用字與句型文法的具體建議 (繁體中文)" },
                             part1Feedback: { type: "STRING", description: "Part 1 朗讀短文的逐字發音與斷句講評 (繁體中文)" },
-                            part2Feedback: { type: "STRING", description: "Part 2 兩題問答的內容完整度與文法修正建議 (繁體中文)" },
+                            part2Feedback: { type: "STRING", description: "Part 2 五題問答的內容完整度與文法修正建議 (繁體中文，請逐題簡述)" },
                             part3Feedback: { type: "STRING", description: "Part 3 看圖敘述的細節描述與邏輯組織講評 (繁體中文)" }
                         },
                         required: [
@@ -1619,11 +1704,11 @@
 
         function generateFallbackSpeakingGrading(testData, blobs) {
             const count = Object.values(blobs).filter(Boolean).length;
-            const band = count >= 3 ? 3.5 : (count >= 1 ? 3 : 2);
+            const band = count >= 5 ? 3.5 : (count >= 2 ? 3 : 2);
             return {
                 bandScore: band,
                 passed: band >= 3,
-                overallComment: `您已完成 ${count} 個部分的口說錄音練習！請參考下方高分範例回答並點擊「朗讀參考回答」進行跟讀訓練。`,
+                overallComment: `您已完成 ${count} 個題項的口說錄音練習！請參考下方 5 題高分範例回答並點擊「朗讀全部參考回答」進行跟讀訓練。`,
                 pronunciationScore: 3.5,
                 pronunciationNote: "建議多留意多音節單字的重音位置，以及句尾的升降語調。",
                 fluencyScore: 3.5,
@@ -1631,7 +1716,7 @@
                 grammarScore: 3.5,
                 grammarNote: "描述圖片時請保持時態一致（通常使用現在進行式 is/are V-ing 描述動作）。",
                 part1Feedback: "請對照題目區的「聆聽示範發音」，練習斷句與連音技巧。",
-                part2Feedback: "回答問題時建議採用「直接回答 + 舉出一個理由或例子」的結構，讓內容更充實。",
+                part2Feedback: "回答 5 道問題時建議每題採用「直接回答 + 舉出一個理由或例子」的結構，讓內容更充實。",
                 part3Feedback: "看圖敘述可依序說明：1. 地點與天氣背景 -> 2. 主要人物的動作與表情 -> 3. 整體氛圍總結。"
             };
         }
@@ -1661,10 +1746,9 @@
 
             document.getElementById('res-sp-p1-feedback').innerHTML = formatFeedbackText(res.part1Feedback);
             document.getElementById('res-sp-p2-feedback').innerHTML = formatFeedbackText(res.part2Feedback);
-            document.getElementById('res-sp-p2-sample').innerHTML = `
-                <p><strong>Q1 參考回答：</strong>${escapeHtml(testData.speaking.sampleQ1)}</p>
-                <p><strong>Q2 參考回答：</strong>${escapeHtml(testData.speaking.sampleQ2)}</p>
-            `;
+            document.getElementById('res-sp-p2-sample').innerHTML = testData.speaking.sampleAnswers
+                .map((ans, idx) => `<p><strong>Q${idx + 1} 參考回答：</strong>${escapeHtml(ans)}</p>`)
+                .join('');
             document.getElementById('res-sp-p3-feedback').innerHTML = formatFeedbackText(res.part3Feedback);
             document.getElementById('res-sp-p3-sample').textContent = testData.speaking.samplePic;
         }
